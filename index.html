@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學測數學模擬試題練習</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a1d21;--muted:#6b7280;--border:#e2e5ea;--accent:#2563eb;--accent-soft:#e8effd;--done:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:860px;margin:0 auto;padding:1rem .9rem 3rem}
+h1{font-size:1.45rem;margin:.4rem 0 .2rem}
+.sub{color:var(--muted);font-size:.92rem;margin:.2rem 0 .8rem;line-height:1.55}
+.stats{display:flex;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:.6rem;padding:.5rem .8rem;font-size:.9rem}
+.stat b{color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem}
+.unit{background:var(--card);border:1px solid var(--border);border-radius:.8rem;padding:.9rem 1rem;text-align:left;cursor:pointer;font:inherit;width:100%}
+.unit:hover{border-color:var(--accent)}
+.unit .name{font-size:1.05rem;font-weight:700}
+.unit .meta{color:var(--muted);font-size:.85rem;margin-top:.3rem;line-height:1.5}
+.unit .bar{height:6px;background:var(--border);border-radius:3px;margin-top:.55rem;overflow:hidden}
+.unit .bar i{display:block;height:100%;background:var(--done)}
+.btn{font:inherit;border:1px solid var(--border);background:var(--card);border-radius:.55rem;padding:.45rem .9rem;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}
+.row .lab{color:var(--muted);font-size:.88rem;min-width:3.2em}
+.chip{font:inherit;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:.32rem .8rem;cursor:pointer;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+select{font:inherit;padding:.35rem .5rem;border:1px solid var(--border);border-radius:.5rem;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:.8rem;padding:.9rem 1rem;margin:.8rem 0}
+.card .head{display:flex;gap:.5rem;flex-wrap:wrap;align-items:baseline}
+.card .qid{font-weight:700}
+.tag{font-size:.78rem;background:var(--accent-soft);color:var(--accent);border-radius:.4rem;padding:.12rem .45rem}
+.tag.legacy{background:#fef3c7;color:#92400e}
+.tag.done-tag{background:#dcfce7;color:var(--done)}
+.tag.diff-easy{background:#dcfce7;color:#15803d}
+.tag.diff-medium{background:#fef9c3;color:#854d0e}
+.tag.diff-hard{background:#fee2e2;color:#b91c1c}
+.card .paper{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+.imgs{margin-top:.6rem;border:1px solid var(--border);border-radius:.5rem;overflow:hidden;background:#fff}
+.imgs button{display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in}
+.imgs img{display:block;width:100%;height:auto;background:#fff;color:var(--muted);text-align:center}
+.imgs img.loading{min-height:6rem;line-height:6rem}
+.imgs .ph{padding:1.2rem;text-align:center;color:var(--muted);font-size:.9rem}
+.stem{margin-top:.6rem;line-height:1.6}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.ans{margin-top:.6rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:.5rem;padding:.55rem .8rem}
+a{color:var(--accent)}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#lightbox img{max-width:96vw;max-height:94vh;width:auto;height:auto;background:#fff}
+.count{color:var(--muted);margin:.8rem 0 .2rem}
+.hidden{display:none!important}
+.done-btn[aria-pressed="true"]{background:var(--done);color:#fff;border-color:var(--done)}
+.similar{margin-top:.7rem;border:1px dashed var(--accent);border-radius:.6rem;padding:.8rem .9rem;background:#f8faff}
+.similar .concept{font-weight:700}
+.similar .dim{color:var(--muted);font-size:.85rem;margin:.2rem 0 .5rem}
+.similar .stem{margin:.3rem 0 .6rem}
+.sim-opts{display:grid;gap:.45rem}
+.sim-opt{font:inherit;text-align:left;border:1px solid var(--border);background:#fff;border-radius:.5rem;padding:.5rem .75rem;cursor:pointer}
+.sim-opt:hover{border-color:var(--accent)}
+.sim-opt.correct{background:#dcfce7;border-color:var(--done)}
+.sim-opt.wrong{background:#fee2e2;border-color:#dc2626}
+.sim-result{margin-top:.65rem;line-height:1.6}
+.sim-result .ok{color:var(--done);font-weight:700}
+.sim-result .no{color:#dc2626;font-weight:700}
+.tag.sim-done{background:#dcfce7;color:var(--done)}
+.tag.fav-tag{background:#fef3c7;color:#92400e}
+.fav-btn[aria-pressed="true"]{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.notice{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:.6rem;padding:.55rem .8rem;font-weight:700;text-align:center;margin:.2rem 0 .8rem}
+footer.notice{margin:2rem 0 0;font-size:.9rem}
+.account{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin:.4rem 0}
+#login-view{min-height:70vh;display:flex;align-items:center;justify-content:center}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.4rem 1.3rem;max-width:420px;width:100%}
+.login-card h1{font-size:1.3rem}
+.login-card label{display:block;font-size:.92rem;margin:.9rem 0 .35rem}
+.login-card input[type=email]{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid var(--border);border-radius:.55rem}
+.login-card .btn{width:100%;margin-top:.8rem;padding:.6rem}
+.login-err{color:#dc2626;font-size:.9rem;margin-top:.6rem;min-height:1.2em}
+.login-note{color:var(--muted);font-size:.85rem;line-height:1.55;margin-top:.7rem}
+#boot-view{min-height:60vh;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+@media(max-width:560px){.units{grid-template-columns:1fr 1fr}.unit .name{font-size:.98rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="boot-view"><p id="boot-msg">載入中…</p></div>
+  <div id="login-view" class="hidden">
+    <div class="login-card">
+      <div class="notice">本網站僅供新竹高中複習使用，嚴禁轉載外流</div>
+      <h1>學測數學模擬試題練習</h1>
+      <p class="sub">105–114 學年度模擬考 146 卷、2788 題，依 108 課綱單元分類。做完標「已做過」預設不再出現；可加「最愛」、勾選難易度練習。</p>
+      <div class="notice hidden" id="inapp-warn">你正在 LINE 等 App 的內建瀏覽器開啟，Google 登入會被擋下。請點右上角「⋯」選「以瀏覽器開啟」，或複製連結到 Safari／Chrome 開啟。</div>
+      <button class="btn primary" id="btn-google-login" type="button">用 Google 帳號登入</button>
+      <p class="login-err" id="login-err" role="alert"></p>
+      <p class="login-note">登入狀態會記在這台裝置上，下次開啟免重新登入。</p>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+  <div class="notice">本網站僅供新竹高中複習使用，嚴禁轉載外流</div>
+  <div class="account"><span>已登入：<span id="account-email"></span></span><span id="sync-status"></span><button class="btn" id="btn-logout" type="button">登出</button></div>
+  <div id="home">
+    <h1>依單元挑題練習</h1>
+    <p class="sub">105–114 學年度模擬考 146 卷、2788 題，依 108 課綱單元分類。做完標「已做過」預設不再出現；可加「最愛」、勾選難易度練習。</p>
+    <div class="stats">
+      <span class="stat">已做過 <b id="stat-done">0</b> 題</span>
+      <span class="stat">最愛 <b id="stat-fav">0</b> 題</span>
+      <button class="btn" id="btn-favorites" type="button">★ 我的最愛</button>
+      <button class="btn" id="btn-done-list" type="button">已做過的題目</button>
+      <button class="btn primary" id="btn-random" type="button">隨機練習</button>
+    </div>
+    <div class="units" id="units"></div>
+  </div>
+
+  <div id="list-view" class="hidden">
+    <button class="btn" id="btn-back" type="button">← 所有單元</button>
+    <h1 id="unit-title"></h1>
+    <div class="row" role="group" aria-label="題型" id="seg-type">
+      <span class="lab">題型</span>
+      <button type="button" class="chip" data-v="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-v="單選" aria-pressed="false">單選</button>
+      <button type="button" class="chip" data-v="多選" aria-pressed="false">多選</button>
+      <button type="button" class="chip" data-v="選填" aria-pressed="false">選填</button>
+      <button type="button" class="chip" data-v="混合" aria-pressed="false">混合</button>
+    </div>
+    <div class="row" role="group" aria-label="難易度" id="seg-diff">
+      <span class="lab">難易度</span>
+      <label><input type="checkbox" class="chk-diff" data-v="易" checked> 易</label>
+      <label style="margin-left:.6rem"><input type="checkbox" class="chk-diff" data-v="中" checked> 中</label>
+      <label style="margin-left:.6rem"><input type="checkbox" class="chk-diff" data-v="難" checked> 難</label>
+    </div>
+    <div class="row">
+      <span class="lab">學年度</span>
+      <select id="sel-year"><option value="all">全部</option></select>
+      <label style="margin-left:.6rem"><input type="checkbox" id="chk-all"> 顯示全部（含已做過）</label>
+      <label style="margin-left:.6rem"><input type="checkbox" id="chk-fav"> 只看最愛</label>
+      <label style="margin-left:.6rem"><input type="checkbox" id="chk-done"> 只看已做過</label>
+    </div>
+    <div class="row" id="unit-random-row">
+      <button class="btn primary" id="btn-unit-random" type="button">隨機練習</button>
+      <button class="btn hidden" id="btn-next" type="button">下一題</button>
+      <button class="btn primary hidden" id="btn-done-next" type="button">已做過，下一題</button>
+      <button class="btn hidden" id="btn-end-practice" type="button">結束練習回列表</button>
+      <span class="lab" id="unit-random-note">一次一題，從本單元未做過的題目隨機抽（依上方篩選）</span>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="cards"></div>
+    <button class="btn" id="btn-more" type="button">載入更多</button>
+  </div>
+  <footer class="notice">本網站僅供新竹高中複習使用，嚴禁轉載外流</footer>
+  </div>
+</div>
+<div id="lightbox"><img alt="題目放大圖"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+var UNITS = ["數與數線","多項式函數","圓與直線","數列與級數","數據分析","排列組合","機率","條件機率","三角比與正餘弦定理","三角函數","指數與對數函數","平面向量","空間向量與平面直線","矩陣與線性變換"];
+var DATA = [], SHARD_OF = {}, byId = {}, SIMILAR = {};
+var records = {};
+try { records = JSON.parse(localStorage.getItem("gsat-math-practice-v1") || "{}"); } catch(e){ records = {}; }
+function save(){ try{ localStorage.setItem("gsat-math-practice-v1", JSON.stringify(records)); }catch(e){} scheduleSync(); }
+/* 帳號同步：records 存 Firestore users/{uid}，同帳號跨裝置共用（規則見 firestore-rules.txt） */
+var currentUser = null, syncReady = false, lastSynced = null, syncTimer = null;
+function setSyncStatus(t){ var el = document.getElementById("sync-status"); if (el) el.textContent = t; }
+function scheduleSync(){
+  if (!currentUser || !syncReady) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushSync, 800);
+}
+function pushSync(){
+  if (!currentUser || !syncReady) return;
+  var partial = {}, base = lastSynced || {};
+  Object.keys(records).forEach(function(id){
+    if (JSON.stringify(records[id]) !== JSON.stringify(base[id])) partial[id] = records[id];
+  });
+  if (!Object.keys(partial).length) return;
+  var sent = JSON.parse(JSON.stringify(partial));
+  db.collection("users").doc(currentUser.uid)
+    .set({ records: partial, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+    .then(function(){
+      lastSynced = lastSynced || {};
+      Object.keys(sent).forEach(function(id){ lastSynced[id] = sent[id]; });
+      setSyncStatus("紀錄已同步到帳號");
+    })
+    .catch(function(){ setSyncStatus("同步未開通（紀錄先存在這台裝置）"); });
+}
+function loadUserRecords(user){
+  db.collection("users").doc(user.uid).get().then(function(snap){
+    var remote = (snap.exists && snap.data().records) || {};
+    /* 遠端有的題以遠端為準（最新同步狀態），本機獨有的保留並補同步上去 */
+    Object.keys(remote).forEach(function(id){ records[id] = remote[id]; });
+    lastSynced = JSON.parse(JSON.stringify(remote));
+    syncReady = true;
+    try{ localStorage.setItem("gsat-math-practice-v1", JSON.stringify(records)); }catch(e){}
+    setSyncStatus("紀錄已同步到帳號");
+    scheduleSync();
+    if (DATA.length){
+      renderHome();
+      if (!document.getElementById("list-view").classList.contains("hidden") && !practiceMode) applyFilter();
+    }
+  }).catch(function(){
+    syncReady = false;
+    setSyncStatus("同步未開通（紀錄先存在這台裝置）");
+  });
+}
+function isDone(id){ return records[id] && records[id].mark === "done"; }
+function isSimilarDone(id){ return !!(records[id] && records[id].similarDone); }
+function isFav(id){ return !!(records[id] && records[id].fav); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function subjectLabel(q){ return "數A"; }
+/* 難易度：逐題依題目內容判斷（解題步數與陷阱）估計，0易1中2難 */
+var DIFF={"RA1103-05":1,"RA1103-08":1,"RA1103-09":1,"RA1103-14":2,"RA1103-18":0,"RA1103-19":1,"RA1103-20":1,"RA1104-05":0,"RA1104-08":1,"RA1104-10":1,"RA1104-11":1,"RA1104-15":1,"RA1104-16":0,"RA1104-18":0,"RA2100-03":1,"RA2100-07":1,"RA2101-03":2,"RA2101-09":1,"RA2101-12":0,"RA2101-15":1,"RA3101-03":2,"RA3101-07":1,"RA3102-08":1,"RA3102-13":2,"RA4109-01":1,"RA4109-03":1,"RA4110-07":1,"RA4110-18":1,"RB312-09":1,"RB312-10":2,"RB313-02":0,"RB313-07":2,"RB431-09":1,"RB432-02":2,"RB432-10":1,"RA1101-02":1,"RA1101-09":2,"RA1101-10":2,"RA1101-16":2,"RA1101-18":0,"RA1101-19":1,"RA1101-20":2,"RA1102-04":2,"RA1102-06":1,"RA1102-10":2,"RA1102-12":1,"RA1102-14":1,"RA1102-16":1,"RA298-06":1,"RA298-09":2,"RA298-10":1,"RA298-16":1,"RA298-17":1,"RA299-02":0,"RA299-05":1,"RA299-12":1,"RA299-17":2,"RA299-18":2,"RA3100-05":1,"RA3100-08":1,"RA399-07":2,"RA399-10":1,"RA4107-06":2,"RA4107-08":1,"RA4107-18":1,"RA4108-13":1,"RA4108-20":2,"RB310-06":2,"RB310-10":1,"RB310-13":1,"RB310-18":2,"RB310-19":1,"RB310-20":2,"RB311-13":1,"RB311-15":2,"RB429-08":2,"RB430-01":1,"RB430-13":1,"RA1100-04":0,"RA1100-06":1,"RA1100-09":2,"RA1100-15":2,"RA1100-16":1,"RA1100-17":2,"RA199-04":1,"RA199-05":2,"RA199-08":1,"RA199-09":2,"RA199-10":1,"RA199-13":1,"RA199-15":2,"RA199-18":1,"RA199-19":0,"RA199-20":1,"RA294-06":2,"RA294-08":1,"RA294-19":1,"RA294-20":2,"RA295-01":1,"RA295-02":2,"RA295-03":1,"RA295-05":0,"RA295-11":2,"RA296-02":0,"RA296-03":1,"RA296-17":1,"RA297-09":1,"RA396-16":2,"RA396-17":2,"RA397-08":1,"RA398-01":0,"RA398-09":1,"RA4104-08":1,"RA4105-03":0,"RA4105-08":1,"RA4106-02":1,"RA4106-04":1,"RB307-04":1,"RB307-09":1,"RB308-13":0,"RB309-01":0,"RB309-06":1,"RB309-07":1,"RB426-08":2,"RB426-09":1,"RB427-04":0,"RB427-16":2,"RB428-12":1,"RA197-03":0,"RA197-09":2,"RA197-14":2,"RA197-17":1,"RA197-18":1,"RA197-19":0,"RA197-20":1,"RA198-02":1,"RA198-04":2,"RA198-05":2,"RA198-06":1,"RA198-12":1,"RA198-15":2,"RA198-17":2,"RA290-05":0,"RA290-09":1,"RA290-11":1,"RA291-03":2,"RA291-11":2,"RA292-02":0,"RA292-08":1,"RA292-17":2,"RA293-03":1,"RA293-09":1,"RA293-15":2,"RA393-02":1,"RA393-07":1,"RA393-08":2,"RA394-06":2,"RA394-15":1,"RA395-08":1,"RA4100-08":1,"RA4101-11":2,"RA4102-15":2,"RA4102-19":0,"RA4102-20":2,"RA4103-01":0,"RB304-08":1,"RB305-08":2,"RB305-19":1,"RB305-20":1,"RB306-08":1,"RB306-09":1,"RB422-09":1,"RB423-06":0,"RB424-12":0,"RB424-17":1,"RB425-06":2,"RB425-08":1,"RA196-03":1,"RA196-05":2,"RA196-10":1,"RA196-11":2,"RA196-13":1,"RA196-14":1,"RA196-18":0,"RA196-19":2,"RA287-08":1,"RA287-10":1,"RA288-13":1,"RA289-12":1,"RA289-15":2,"RA390-07":1,"RA390-14":1,"RA391-04":1,"RA391-06":2,"RA391-11":0,"RA392-08":2,"RA496-08":1,"RA497-13":1,"RA498-06":1,"RA498-14":1,"RA499-18":1,"RA499-19":0,"RA499-20":2,"RB301-05":0,"RB301-11":1,"RB302-10":1,"RB302-14":1,"RB303-03":0,"RB303-07":1,"RB418-10":1,"RB418-13":1,"RB419-12":1,"RB420-11":1,"RB420-16":0,"RB421-14":0,"RA194-04":0,"RA194-05":0,"RA194-06":1,"RA194-09":2,"RA194-12":1,"RA194-17":1,"RA194-19":1,"RA195-02":0,"RA195-08":1,"RA195-10":1,"RA195-11":2,"RA195-12":1,"RA195-15":1,"RA195-16":0,"RA195-19":1,"RA283-02":1,"RA283-03":2,"RA283-07":1,"RA284-07":1,"RA284-08":0,"RA284-10":1,"RA285-01":0,"RA285-11":1,"RA285-16":2,"RA285-17":2,"RA286-06":2,"RA286-08":1,"RA286-09":1,"RA387-01":1,"RA387-07":1,"RA387-13":1,"RA388-01":2,"RA388-09":2,"RA388-15":2,"RA389-13":1,"RA492-08":2,"RA493-08":1,"RA493-18":0,"RA494-02":0,"RA494-09":1,"RA495-01":1,"RA495-04":1,"RA191-01":0,"RA191-02":1,"RA191-05":1,"RA191-06":1,"RA191-07":1,"RA191-08":0,"RA191-10":1,"RA191-11":1,"RA191-12":1,"RA191-16":2,"RA191-20":2,"RA192-03":1,"RA192-07":1,"RA192-10":1,"RA192-16":2,"RA192-17":1,"RA192-18":1,"RA192-19":1,"RA193-05":1,"RA193-07":0,"RA193-09":1,"RA193-11":1,"RA193-12":1,"RA193-13":1,"RA193-14":0,"RA193-17":1,"RA193-19":2,"RA193-20":1,"RA280-01":1,"RA280-06":1,"RA280-08":2,"RA280-13":1,"RA280-15":1,"RA281-01":0,"RA281-09":1,"RA281-10":1,"RA281-15":2,"RA384-09":1,"RA384-17":1,"RA385-09":1,"RA385-13":2,"RA385-14":1,"RA385-17":1,"RA386-03":2,"RA386-15":1,"RA386-16":0,"RA489-14":2,"RA490-07":1,"RA490-13":0,"RA491-01":1,"RA491-10":1,"RA189-03":1,"RA189-05":0,"RA189-06":0,"RA189-10":1,"RA189-11":1,"RA189-19":0,"RA189-20":1,"RA190-05":0,"RA190-08":1,"RA190-09":0,"RA190-10":0,"RA190-13":1,"RA190-14":1,"RA190-15":2,"RA276-01":0,"RA276-09":1,"RA276-11":2,"RA276-12":1,"RA277-03":0,"RA277-07":1,"RA277-09":2,"RA277-14":1,"RA278-06":2,"RA278-15":0,"RA278-17":1,"RA279-03":1,"RA279-11":2,"RA279-17":1,"RA381-08":0,"RA381-13":0,"RA382-07":1,"RA382-17":1,"RA383-04":1,"RA383-11":1,"RA487-05":1,"RA487-11":2,"RA487-14":0,"RA488-02":1,"RA488-11":1,"RA187-04":1,"RA187-09":1,"RA187-11":0,"RA187-13":1,"RA187-17":1,"RA187-19":1,"RA188-02":0,"RA188-03":0,"RA188-04":0,"RA188-10":0,"RA188-11":1,"RA188-13":1,"RA188-14":1,"RA188-15":2,"RA188-16":1,"RA188-18":2,"RA271-01":1,"RA271-06":1,"RA271-07":1,"RA271-10":1,"RA271-13":1,"RA272-05":1,"RA272-07":0,"RA272-08":1,"RA272-19":2,"RA273-13":1,"RA273-17":1,"RA274-02":0,"RA274-03":2,"RA274-04":0,"RA274-07":1,"RA275-06":2,"RA275-09":2,"RA275-12":1,"RA275-17":2,"RA275-18":2,"RA378-01":1,"RA378-08":0,"RA378-16":1,"RA379-04":1,"RA379-07":2,"RA379-16":0,"RA380-02":0,"RA380-07":1,"RA380-14":1,"RA482-02":1,"RA482-09":1,"RA483-12":1,"RA483-13":1,"RA484-07":1,"RA484-20":2,"RA485-01":0,"RA485-12":1,"RA486-12":0,"RA486-18":2,"RA185-01":0,"RA185-03":0,"RA185-04":1,"RA185-08":1,"RA185-09":1,"RA185-17":1,"RA185-18":0,"RA185-20":2,"RA186-05":1,"RA186-11":2,"RA186-13":1,"RA186-15":1,"RA186-16":1,"RA266-04":1,"RA266-05":1,"RA266-06":1,"RA266-09":2,"RA266-13":1,"RA267-01":0,"RA267-02":0,"RA267-07":1,"RA268-05":2,"RA268-08":1,"RA268-11":1,"RA268-14":1,"RA268-17":2,"RA268-18":1,"RA269-05":0,"RA269-06":0,"RA269-12":1,"RA269-15":1,"RA269-19":1,"RA270-06":1,"RA270-11":1,"RA270-12":0,"RA375-07":1,"RA375-18":2,"RA376-07":1,"RA377-14":1,"RA477-04":1,"RA477-08":0,"RA477-13":2,"RA477-18":1,"RA478-02":0,"RA478-06":1,"RA479-02":0,"RA479-13":1,"RA480-05":0,"RA480-06":1,"RA481-07":1,"RA481-15":1,"RA1103-02":1,"RA1103-15":1,"RA1104-07":1,"RA2101-01":1,"RA2101-14":0,"RA3101-06":2,"RA3102-01":1,"RA4109-04":1,"RA4109-13":0,"RA4110-09":1,"RB312-07":1,"RB312-08":1,"RB313-10":1,"RB313-13":1,"RB431-10":1,"RB432-01":1,"RB432-09":2,"RA1102-02":2,"RA1102-03":1,"RA1102-07":0,"RA298-08":1,"RA298-15":1,"RA299-01":0,"RA3100-01":0,"RA3100-07":1,"RA399-09":1,"RA399-16":1,"RA399-17":2,"RA4107-01":0,"RA4107-17":2,"RA4108-08":0,"RB310-08":1,"RB311-04":0,"RB429-04":0,"RB430-07":0,"RB430-10":1,"RB430-16":0,"RA1100-05":1,"RA1100-07":0,"RA1100-13":1,"RA1100-14":1,"RA199-02":1,"RA199-03":1,"RA199-07":1,"RA199-16":1,"RA294-01":1,"RA295-09":1,"RA296-05":0,"RA296-08":0,"RA297-06":1,"RA297-11":1,"RA396-02":1,"RA396-05":1,"RA396-08":1,"RA396-12":1,"RA397-02":0,"RA397-13":1,"RA398-02":0,"RA398-13":0,"RA4104-01":2,"RA4105-13":1,"RA4106-14":1,"RB307-01":0,"RB307-16":1,"RB308-01":0,"RB308-02":0,"RB308-11":1,"RB308-17":1,"RB309-10":1,"RB309-16":1,"RB426-14":1,"RB427-13":2,"RB428-04":0,"RB428-07":0,"RA197-01":1,"RA197-02":1,"RA197-04":1,"RA198-03":0,"RA290-13":1,"RA291-01":0,"RA291-13":1,"RA291-16":1,"RA292-01":0,"RA393-04":0,"RA393-16":1,"RA394-01":1,"RA394-02":1,"RA395-01":2,"RA4100-02":1,"RA4101-01":1,"RA4101-04":0,"RA4101-09":1,"RA4102-07":1,"RA4103-04":0,"RA4103-06":0,"RB304-02":1,"RB304-06":1,"RB305-05":1,"RB305-09":0,"RB305-18":0,"RB306-02":0,"RB306-04":1,"RB306-19":0,"RB306-20":1,"RB422-08":1,"RB423-07":2,"RB423-16":1,"RB424-01":0,"RB424-14":1,"RB425-01":0,"RA196-07":2,"RA196-15":1,"RA287-05":0,"RA287-06":0,"RA288-02":1,"RA288-05":0,"RA288-14":0,"RA289-02":1,"RA289-08":1,"RA390-03":1,"RA390-08":0,"RA391-02":1,"RA391-07":1,"RA391-18":0,"RA391-19":1,"RA392-02":0,"RA392-04":1,"RA496-01":1,"RA496-15":1,"RA497-04":0,"RA497-07":1,"RA498-01":0,"RA498-03":0,"RA499-11":1,"RB301-04":1,"RB302-06":0,"RB303-09":1,"RB303-13":1,"RB418-18":0,"RB418-19":1,"RB418-20":2,"RB419-05":0,"RB420-01":0,"RB420-04":1,"RB420-08":1,"RB421-05":1,"RB421-09":1,"RA194-01":0,"RA194-03":0,"RA194-08":2,"RA194-10":1,"RA194-11":1,"RA194-13":1,"RA194-16":2,"RA194-18":1,"RA195-03":2,"RA195-04":1,"RA195-05":2,"RA195-06":2,"RA195-09":2,"RA195-18":2,"RA283-06":2,"RA283-11":1,"RA283-13":1,"RA284-02":0,"RA284-13":2,"RA284-14":1,"RA285-04":0,"RA285-08":1,"RA285-15":2,"RA285-19":1,"RA286-02":1,"RA286-04":1,"RA286-05":1,"RA286-13":1,"RA387-02":0,"RA387-08":2,"RA387-14":1,"RA388-02":1,"RA388-10":2,"RA389-01":0,"RA389-09":1,"RA389-16":1,"RA492-10":2,"RA492-18":1,"RA493-03":0,"RA493-14":1,"RA494-10":1,"RA494-15":2,"RA495-09":1,"RA191-03":1,"RA191-04":1,"RA191-09":2,"RA191-13":1,"RA191-14":0,"RA191-18":1,"RA191-19":0,"RA192-01":2,"RA192-04":1,"RA192-05":1,"RA192-06":0,"RA192-11":1,"RA192-12":1,"RA192-13":1,"RA192-14":1,"RA192-15":1,"RA192-20":2,"RA193-01":1,"RA193-06":0,"RA193-10":1,"RA193-15":1,"RA193-16":0,"RA193-18":1,"RA280-03":0,"RA280-04":0,"RA280-16":2,"RA280-19":1,"RA281-02":1,"RA281-06":1,"RA281-16":1,"RA384-01":1,"RA384-04":2,"RA385-03":1,"RA385-06":2,"RA386-07":2,"RA489-05":1,"RA490-01":0,"RA490-14":2,"RA491-04":1,"RA189-01":0,"RA189-02":1,"RA189-04":0,"RA189-07":0,"RA189-09":2,"RA189-12":1,"RA189-14":1,"RA189-16":1,"RA189-18":1,"RA190-01":1,"RA190-02":0,"RA190-03":1,"RA190-06":1,"RA190-11":2,"RA190-12":1,"RA190-16":1,"RA190-17":1,"RA190-18":1,"RA190-20":0,"RA276-05":1,"RA276-16":1,"RA277-05":1,"RA277-08":1,"RA277-13":2,"RA277-15":1,"RA278-03":1,"RA278-07":2,"RA278-13":0,"RA278-14":1,"RA279-02":0,"RA279-04":1,"RA279-12":1,"RA279-20":1,"RA381-04":1,"RA381-14":0,"RA382-11":1,"RA383-08":1,"RA383-16":1,"RA383-17":2,"RA487-01":1,"RA487-16":0,"RA488-03":1,"RA488-18":2,"RA187-02":0,"RA187-03":1,"RA187-05":1,"RA187-06":2,"RA187-07":0,"RA187-12":2,"RA187-14":1,"RA187-16":0,"RA187-18":2,"RA187-20":1,"RA188-05":1,"RA188-06":1,"RA188-07":0,"RA188-12":1,"RA188-17":1,"RA188-19":0,"RA188-20":2,"RA271-02":1,"RA271-03":0,"RA271-09":2,"RA271-20":1,"RA272-04":1,"RA272-09":2,"RA272-15":1,"RA272-17":1,"RA273-03":2,"RA273-11":1,"RA274-09":1,"RA274-13":2,"RA274-14":1,"RA274-18":2,"RA275-01":1,"RA275-05":2,"RA275-11":2,"RA275-15":1,"RA378-02":2,"RA378-09":2,"RA379-02":0,"RA379-10":1,"RA380-08":1,"RA380-15":2,"RA482-12":1,"RA483-01":0,"RA484-01":1,"RA484-06":2,"RA484-13":1,"RA485-03":0,"RA485-11":2,"RA486-04":0,"RA486-06":1,"RA185-02":1,"RA185-05":1,"RA185-06":1,"RA185-10":1,"RA185-11":1,"RA185-13":1,"RA185-14":1,"RA185-15":1,"RA185-19":1,"RA186-03":0,"RA186-04":2,"RA186-06":2,"RA186-09":1,"RA186-10":1,"RA186-14":1,"RA186-18":1,"RA186-19":0,"RA186-20":2,"RA266-02":0,"RA266-10":1,"RA266-14":1,"RA266-15":1,"RA267-03":1,"RA267-08":2,"RA267-15":1,"RA267-16":0,"RA268-07":1,"RA268-12":1,"RA268-13":0,"RA268-20":1,"RA269-02":1,"RA269-03":1,"RA269-04":0,"RA269-09":1,"RA269-13":1,"RA270-07":2,"RA270-08":2,"RA270-18":2,"RA375-01":1,"RA375-02":0,"RA376-02":2,"RA376-08":1,"RA376-16":1,"RA377-16":1,"RA377-19":2,"RA477-11":1,"RA477-14":0,"RA478-07":1,"RA479-07":1,"RA479-08":1,"RA480-01":0,"RA480-03":1,"RA480-12":1,"RA481-09":1,"RA2100-11":1,"RA2100-13":1,"RA2100-14":2,"RA3101-01":1,"RA3101-11":1,"RA3101-17":2,"RA4109-08":2,"RA4109-20":2,"RA4110-02":1,"RA4110-05":2,"RB312-11":1,"RB313-17":1,"RB431-18":0,"RB431-19":1,"RB431-20":1,"RB432-12":2,"RA298-04":1,"RA299-06":2,"RA299-14":1,"RA3100-06":1,"RA3100-16":1,"RA399-12":2,"RA399-19":2,"RA399-20":1,"RA4107-05":1,"RA4108-07":2,"RA4108-15":1,"RB310-16":1,"RB311-06":1,"RB311-17":1,"RB429-15":1,"RB429-16":1,"RB429-17":0,"RB430-04":0,"RB430-09":2,"RB430-11":1,"RA294-15":1,"RA294-16":1,"RA295-16":1,"RA296-14":0,"RA296-19":0,"RA297-05":1,"RA297-18":1,"RA297-19":1,"RA297-20":2,"RA396-09":1,"RA396-13":1,"RA397-03":0,"RA398-11":1,"RA398-17":1,"RA4104-13":0,"RA4104-15":2,"RA4105-11":1,"RA4106-05":2,"RA4106-12":2,"RB307-15":1,"RB426-06":0,"RB426-11":1,"RB426-16":1,"RB427-07":1,"RB427-10":2,"RB428-14":0,"RB428-15":0,"RA290-03":1,"RA292-05":2,"RA293-10":2,"RA293-12":1,"RA293-14":2,"RA393-12":1,"RA394-03":0,"RA394-21":2,"RA395-12":1,"RA395-16":1,"RA4100-09":1,"RA4101-12":1,"RA4101-19":2,"RA4101-20":2,"RA4102-09":2,"RA4102-17":0,"RA4103-14":1,"RA4103-19":0,"RA4103-20":0,"RB304-04":1,"RB304-16":2,"RB305-15":2,"RB306-16":2,"RB422-15":0,"RB422-18":2,"RB422-19":0,"RB422-20":1,"RB423-09":1,"RB423-12":2,"RB423-15":2,"RB424-03":0,"RB424-10":1,"RB424-15":2,"RB425-14":2,"RA287-03":0,"RA287-17":1,"RA288-06":1,"RA288-07":1,"RA288-12":1,"RA289-06":0,"RA289-14":1,"RA390-04":1,"RA390-15":1,"RA391-08":1,"RA392-16":2,"RA496-10":2,"RA496-14":0,"RA497-03":0,"RA497-14":1,"RA498-07":1,"RA498-19":1,"RA499-02":1,"RA499-05":1,"RA499-10":1,"RB301-07":1,"RB302-04":2,"RB302-16":2,"RB303-15":2,"RB303-18":0,"RB303-19":1,"RB303-20":0,"RB418-16":1,"RB418-17":0,"RB419-01":0,"RB419-03":1,"RB419-06":1,"RB420-05":2,"RA283-05":1,"RA283-18":2,"RA284-04":0,"RA284-11":2,"RA284-18":2,"RA285-09":2,"RA285-10":2,"RA285-18":2,"RA286-10":1,"RA286-11":2,"RA286-15":1,"RA286-20":0,"RA387-16":1,"RA388-18":2,"RA389-19":2,"RA492-02":2,"RA492-19":2,"RA493-04":1,"RA494-19":2,"RA495-16":1,"RA280-14":2,"RA280-17":1,"RA280-20":0,"RA281-03":0,"RA281-14":1,"RA281-20":2,"RA282-02":1,"RA282-04":1,"RA282-10":2,"RA282-14":1,"RA282-16":0,"RA282-19":0,"RA384-11":1,"RA384-15":1,"RA385-07":2,"RA385-15":1,"RA386-08":2,"RA386-14":1,"RA489-01":1,"RA490-04":0,"RA490-17":1,"RA491-02":1,"RA491-18":1,"RA276-02":2,"RA276-06":1,"RA276-19":2,"RA277-12":1,"RA277-17":1,"RA277-20":2,"RA278-16":2,"RA278-19":0,"RA279-06":1,"RA279-16":1,"RA381-09":2,"RA381-17":1,"RA382-12":1,"RA382-13":1,"RA382-18":2,"RA383-02":1,"RA383-06":1,"RA487-08":2,"RA487-15":1,"RA488-08":1,"RA488-15":1,"RA271-04":0,"RA271-08":1,"RA271-15":1,"RA272-02":2,"RA272-13":1,"RA272-20":2,"RA273-04":1,"RA273-08":1,"RA273-09":2,"RA273-15":2,"RA274-12":1,"RA274-19":2,"RA275-03":1,"RA275-07":1,"RA275-13":0,"RA275-16":2,"RA378-03":2,"RA378-15":2,"RA378-17":2,"RA379-14":1,"RA380-03":1,"RA380-10":2,"RA482-04":0,"RA482-15":1,"RA483-08":2,"RA483-15":2,"RA484-02":2,"RA485-02":1,"RA485-07":1,"RA486-03":1,"RA486-13":2,"RA486-17":2,"RA266-03":1,"RA266-11":2,"RA266-18":1,"RA267-10":2,"RA267-11":1,"RA267-18":1,"RA268-10":1,"RA268-19":1,"RA269-14":1,"RA269-16":2,"RA270-04":0,"RA270-13":1,"RA270-14":1,"RA270-20":2,"RA375-04":0,"RA375-19":1,"RA376-04":1,"RA376-18":1,"RA377-06":1,"RA377-08":2,"RA477-15":1,"RA478-08":2,"RA479-03":0,"RA480-17":2,"RA481-04":2,"RA481-06":1,"RA1103-01":0,"RA1103-06":1,"RA1103-13":1,"RA1103-16":1,"RA1104-01":0,"RA1104-02":0,"RA1104-04":1,"RA1104-13":1,"RA1104-14":0,"RA1104-20":2,"RA2100-08":1,"RA2101-02":1,"RA2101-07":1,"RA3101-09":1,"RA3102-03":2,"RA3102-09":2,"RA4110-14":2,"RB312-13":1,"RB313-03":1,"RB431-01":1,"RB432-03":1,"RB432-17":2,"RA1101-01":1,"RA1101-05":0,"RA1101-06":1,"RA1101-11":2,"RA1101-12":1,"RA1102-01":1,"RA1102-08":2,"RA1102-13":1,"RA299-13":2,"RA3100-03":1,"RA399-01":1,"RA399-02":1,"RA4107-04":1,"RA4108-01":1,"RA4108-10":2,"RB311-01":0,"RB311-08":1,"RB429-06":2,"RB429-18":1,"RB429-19":1,"RB429-20":1,"RA1100-01":1,"RA1100-02":1,"RA1100-03":1,"RA1100-08":1,"RA1100-11":2,"RA1100-12":0,"RA294-12":1,"RA295-07":1,"RA295-08":1,"RA296-01":0,"RA296-18":1,"RA297-01":1,"RA297-07":1,"RA297-14":1,"RA397-01":1,"RA397-07":1,"RA398-03":1,"RA4104-04":0,"RA4104-06":1,"RA4105-17":1,"RB307-02":1,"RB307-07":1,"RB308-06":0,"RB308-08":1,"RB309-02":1,"RB309-08":1,"RB309-11":1,"RB426-03":0,"RB427-01":0,"RB428-01":0,"RB428-11":1,"RA197-07":1,"RA197-10":1,"RA197-15":1,"RA197-16":1,"RA198-07":1,"RA198-13":1,"RA198-18":0,"RA198-19":0,"RA198-20":1,"RA290-02":1,"RA291-06":1,"RA292-09":1,"RA293-01":1,"RA293-07":2,"RA393-01":0,"RA394-05":2,"RA394-07":1,"RA4100-01":0,"RA4101-14":1,"RA4102-11":0,"RB304-01":1,"RB304-07":1,"RB305-14":1,"RB306-01":1,"RB422-01":0,"RB422-02":0,"RB422-03":1,"RB423-14":0,"RB424-08":1,"RB425-07":1,"RA196-02":0,"RA196-08":1,"RA196-16":2,"RA287-12":1,"RA288-04":1,"RA289-09":2,"RA390-02":0,"RA390-20":2,"RA392-01":0,"RA496-02":1,"RA497-10":2,"RA498-02":0,"RA499-01":0,"RB301-01":0,"RB301-02":0,"RB302-01":1,"RB302-08":1,"RB303-01":0,"RB303-02":1,"RB418-01":0,"RB419-09":1,"RB420-02":2,"RB421-16":1,"RA194-02":0,"RA194-07":1,"RA194-14":1,"RA194-15":0,"RA194-20":2,"RA195-01":1,"RA195-07":1,"RA195-13":0,"RA195-14":1,"RA195-17":1,"RA283-01":0,"RA283-09":1,"RA283-14":0,"RA283-20":2,"RA284-16":1,"RA285-05":1,"RA285-14":0,"RA389-14":0,"RA492-01":1,"RA493-02":1,"RA494-01":0,"RA191-15":0,"RA191-17":0,"RA192-02":0,"RA192-08":1,"RA192-09":2,"RA193-02":0,"RA193-03":0,"RA193-04":0,"RA193-08":1,"RA280-07":1,"RA281-07":1,"RA281-08":2,"RA385-02":1,"RA386-09":1,"RA489-02":1,"RA489-15":2,"RA491-07":1,"RA189-08":1,"RA189-13":1,"RA189-15":1,"RA190-04":0,"RA190-07":1,"RA190-19":2,"RA276-08":1,"RA276-10":1,"RA276-17":1,"RA277-01":1,"RA277-04":1,"RA278-02":1,"RA279-05":1,"RA279-10":1,"RA279-14":1,"RA382-02":1,"RA382-06":1,"RA382-08":1,"RA383-07":2,"RA488-01":0,"RA187-01":0,"RA187-08":1,"RA187-10":1,"RA187-15":1,"RA188-01":0,"RA188-08":2,"RA188-09":2,"RA272-01":0,"RA272-03":1,"RA272-18":1,"RA273-01":0,"RA273-06":1,"RA273-16":0,"RA274-01":1,"RA274-08":1,"RA378-07":2,"RA378-14":1,"RA379-15":0,"RA380-01":0,"RA482-08":1,"RA483-07":1,"RA484-03":1,"RA485-14":0,"RA486-01":1,"RA185-07":2,"RA185-12":2,"RA185-16":2,"RA186-01":1,"RA186-02":0,"RA186-07":1,"RA186-08":1,"RA186-12":1,"RA186-17":1,"RA266-01":0,"RA267-14":0,"RA267-17":1,"RA268-01":1,"RA268-02":1,"RA268-04":1,"RA268-15":2,"RA269-01":1,"RA270-01":2,"RA270-19":1,"RA375-08":0,"RA376-01":0,"RA377-01":1,"RA377-02":2,"RA377-20":0,"RA479-01":0,"RA481-01":1,"RA2100-10":1,"RA2101-04":1,"RA3101-02":1,"RA3101-08":1,"RA3102-19":1,"RA3102-20":1,"RA4109-06":1,"RA4110-13":1,"RB312-02":0,"RB312-15":1,"RB313-01":0,"RB313-09":1,"RB431-11":2,"RB431-16":1,"RB432-08":1,"RB432-14":1,"RA298-01":0,"RA298-18":0,"RA298-19":0,"RA299-08":2,"RA299-11":2,"RA3100-13":2,"RA3100-15":1,"RA399-05":1,"RA4107-02":1,"RA4108-14":0,"RA4108-18":2,"RA4108-19":1,"RB310-14":1,"RB311-10":2,"RB429-10":1,"RA294-02":1,"RA294-09":1,"RA294-10":1,"RA295-13":1,"RA296-04":0,"RA296-07":1,"RA296-13":1,"RA297-04":0,"RA297-10":1,"RA396-14":2,"RA398-14":1,"RA4104-03":1,"RA4105-01":1,"RB307-10":2,"RB307-12":2,"RB308-07":1,"RB308-16":1,"RB309-03":1,"RB309-15":2,"RB426-04":1,"RB427-14":0,"RB428-06":1,"RA290-01":1,"RA290-04":1,"RA290-16":1,"RA291-07":2,"RA291-08":1,"RA292-18":1,"RA292-19":1,"RA292-20":1,"RA293-18":1,"RA293-19":1,"RA293-20":1,"RA393-18":0,"RA393-19":1,"RA393-20":0,"RA394-04":2,"RA394-13":1,"RA395-03":0,"RA395-14":0,"RA395-17":1,"RA4100-14":0,"RA4101-08":1,"RA4102-12":1,"RB304-13":1,"RB305-01":1,"RB305-04":0,"RB306-06":1,"RB306-17":2,"RB423-02":0,"RB423-18":1,"RB424-02":1,"RA287-07":1,"RA287-16":1,"RA288-01":1,"RA288-08":1,"RA289-05":0,"RA289-18":1,"RA289-19":1,"RA390-12":1,"RA390-18":0,"RA390-19":1,"RA391-13":2,"RA392-06":1,"RA392-09":1,"RA392-13":1,"RA496-13":0,"RA497-02":0,"RA498-12":1,"RB301-15":1,"RB301-17":1,"RB302-18":1,"RB302-19":1,"RB303-04":0,"RB303-12":1,"RB418-08":2,"RB420-03":1,"RB420-12":1,"RB421-08":1,"RA283-04":1,"RA283-15":1,"RA284-05":0,"RA284-15":1,"RA285-02":1,"RA285-03":2,"RA285-07":1,"RA286-01":0,"RA286-07":1,"RA286-17":1,"RA387-03":1,"RA387-09":1,"RA387-15":1,"RA388-08":1,"RA389-08":1,"RA492-05":1,"RA492-09":1,"RA493-06":1,"RA494-13":0,"RA494-16":1,"RA495-05":1,"RA280-02":1,"RA280-18":1,"RA281-04":0,"RA281-05":1,"RA281-11":1,"RA282-01":1,"RA282-06":1,"RA282-08":1,"RA282-13":1,"RA282-15":1,"RA384-07":1,"RA384-14":2,"RA385-05":1,"RA386-11":1,"RA386-17":1,"RA489-06":1,"RA490-02":0,"RA490-03":1,"RA491-08":1,"RA276-04":1,"RA276-14":2,"RA276-20":1,"RA277-10":1,"RA277-18":2,"RA278-04":1,"RA278-09":2,"RA278-10":1,"RA279-01":0,"RA279-18":2,"RA381-15":1,"RA382-01":1,"RA382-04":1,"RA383-05":1,"RA383-10":1,"RA487-09":1,"RA488-20":2,"RA271-05":2,"RA271-14":1,"RA271-16":1,"RA271-17":0,"RA272-06":1,"RA272-10":2,"RA273-02":0,"RA273-12":2,"RA273-14":0,"RA273-20":2,"RA274-05":1,"RA274-10":1,"RA274-15":0,"RA274-16":1,"RA274-17":1,"RA275-04":1,"RA275-10":1,"RA275-14":1,"RA378-10":1,"RA379-11":1,"RA379-13":1,"RA380-09":1,"RA380-20":2,"RA482-01":0,"RA483-02":0,"RA483-04":1,"RA483-14":1,"RA485-15":0,"RA486-15":2,"RA266-07":1,"RA266-08":1,"RA267-04":1,"RA267-13":1,"RA268-09":1,"RA268-16":2,"RA269-07":1,"RA269-10":2,"RA269-11":1,"RA269-20":0,"RA270-02":1,"RA270-03":1,"RA375-06":2,"RA376-09":1,"RA377-15":0,"RA377-17":0,"RA477-02":0,"RA478-19":2,"RA480-04":0,"RA480-07":1,"RA481-18":0,"RA2100-04":2,"RA2101-05":2,"RA2101-18":1,"RA2101-19":2,"RA2101-20":2,"RA3101-15":2,"RA3102-14":2,"RA3102-15":1,"RA4110-04":2,"RB312-16":1,"RB313-08":1,"RB431-14":1,"RB432-15":2,"RA298-11":1,"RA298-13":1,"RA299-16":2,"RA3100-02":0,"RA399-18":2,"RA4107-15":1,"RA4108-04":1,"RB310-03":1,"RB310-17":2,"RB311-07":2,"RB429-11":2,"RB430-06":2,"RA294-18":0,"RA296-20":2,"RA297-12":1,"RA297-13":1,"RA397-11":2,"RA398-04":1,"RA4104-02":1,"RA4105-14":1,"RA4106-06":2,"RB307-05":1,"RB308-04":0,"RB308-14":1,"RB309-13":1,"RB426-17":2,"RB427-15":1,"RB428-18":0,"RB428-19":1,"RB428-20":1,"RA290-14":1,"RA290-17":0,"RA291-04":1,"RA291-12":1,"RA291-18":0,"RA291-19":0,"RA291-20":1,"RA292-04":0,"RA292-14":2,"RA293-04":1,"RA293-13":2,"RA393-05":1,"RA393-06":1,"RA394-14":1,"RA394-19":1,"RA394-20":1,"RA395-19":0,"RA4100-05":1,"RA4101-18":0,"RA4102-14":1,"RA4102-18":2,"RA4103-18":0,"RB304-14":1,"RB304-15":0,"RB305-03":1,"RB305-16":2,"RB306-15":1,"RB422-17":2,"RB424-07":1,"RB425-03":1,"RA287-02":1,"RA287-14":1,"RA288-17":1,"RA289-04":1,"RA390-17":0,"RA391-10":2,"RA391-16":0,"RA392-15":1,"RA496-05":2,"RA498-18":1,"RB301-13":2,"RB302-07":1,"RB302-15":1,"RB303-14":1,"RB418-06":0,"RB418-14":1,"RB419-13":2,"RB420-18":0,"RB420-19":1,"RB421-17":1,"RA283-10":2,"RA283-12":2,"RA283-17":1,"RA284-01":0,"RA284-06":1,"RA284-19":1,"RA284-20":1,"RA285-20":2,"RA286-03":0,"RA286-14":1,"RA286-16":1,"RA286-19":2,"RA387-20":2,"RA388-04":1,"RA388-17":1,"RA389-15":0,"RA389-18":2,"RA492-20":2,"RA493-07":1,"RA494-17":2,"RA495-03":2,"RA495-06":1,"RA280-05":1,"RA280-09":2,"RA280-10":1,"RA281-17":1,"RA281-18":0,"RA282-05":0,"RA282-09":1,"RA282-11":1,"RA282-12":1,"RA282-17":2,"RA384-03":1,"RA384-05":2,"RA385-10":1,"RA386-02":0,"RA386-04":1,"RA386-10":1,"RA386-13":0,"RA489-16":0,"RA491-06":1,"RA276-07":1,"RA276-13":1,"RA276-15":1,"RA277-02":1,"RA277-16":1,"RA278-05":1,"RA278-11":2,"RA278-12":2,"RA278-18":1,"RA279-09":1,"RA279-13":1,"RA279-19":1,"RA381-05":1,"RA381-16":1,"RA382-05":1,"RA383-01":2,"RA383-20":1,"RA487-03":1,"RA488-06":1,"RA271-12":1,"RA271-19":2,"RA272-14":1,"RA272-16":1,"RA273-07":2,"RA274-06":1,"RA274-11":1,"RA274-20":1,"RA275-08":2,"RA275-20":2,"RA378-11":2,"RA379-01":0,"RA379-20":2,"RA380-17":1,"RA482-20":1,"RA483-03":1,"RA483-06":1,"RA484-11":2,"RA484-14":0,"RA485-08":1,"RA485-10":1,"RA266-16":1,"RA266-17":1,"RA266-19":2,"RA267-05":1,"RA267-09":1,"RA267-20":1,"RA268-06":0,"RA269-17":1,"RA269-18":1,"RA270-09":1,"RA270-15":1,"RA375-14":1,"RA375-17":1,"RA376-03":1,"RA376-11":1,"RA376-17":1,"RA377-04":1,"RA377-18":2,"RA477-05":0,"RA477-17":2,"RA478-01":1,"RA478-14":0,"RA479-09":1,"RA481-10":2,"RA2100-02":1,"RA2100-09":1,"RA2100-15":1,"RA2101-11":1,"RA2101-13":1,"RA3101-12":2,"RA3102-02":1,"RA3102-07":1,"RA4109-07":1,"RA4110-08":1,"RB312-12":1,"RB312-18":0,"RB312-19":0,"RB312-20":0,"RB313-04":1,"RB431-12":1,"RB432-11":1,"RA298-07":1,"RA298-20":0,"RA299-03":1,"RA299-09":1,"RA3100-09":1,"RA3100-11":2,"RA399-08":1,"RA4107-10":1,"RA4108-02":1,"RB310-04":0,"RB310-05":0,"RB311-11":1,"RB311-14":1,"RB429-07":2,"RB430-08":1,"RA294-04":0,"RA294-11":2,"RA295-04":1,"RA295-12":1,"RA296-09":1,"RA297-08":1,"RA396-01":1,"RA396-10":1,"RA397-04":0,"RA397-10":1,"RA397-12":2,"RA398-08":1,"RA4104-07":1,"RA4105-04":0,"RA4106-08":1,"RA4106-13":1,"RB307-11":2,"RB308-09":1,"RB309-09":1,"RB426-10":2,"RB427-09":2,"RB428-09":1,"RA290-08":1,"RA291-02":1,"RA291-09":1,"RA292-06":1,"RA292-13":0,"RA293-06":1,"RA393-10":2,"RA394-09":2,"RA394-10":1,"RA395-05":2,"RA395-06":1,"RA4100-11":2,"RA4100-12":0,"RA4101-13":2,"RA4102-03":1,"RA4103-03":0,"RB304-10":1,"RB305-11":1,"RB306-05":0,"RB306-12":2,"RB422-12":2,"RB423-10":1,"RB425-09":1,"RB425-12":1,"RA287-01":0,"RA287-11":1,"RA288-11":1,"RA289-01":0,"RA289-11":1,"RA390-10":2,"RA391-09":1,"RA392-10":1,"RA496-07":2,"RA497-09":1,"RA498-08":1,"RA499-08":1,"RB301-09":2,"RB302-09":1,"RB302-12":1,"RB303-10":1,"RB418-11":1,"RB419-10":1,"RB420-10":2,"RB421-04":1,"RB421-12":1,"RA283-08":2,"RA283-16":2,"RA283-19":0,"RA284-09":1,"RA284-12":1,"RA285-06":1,"RA285-12":2,"RA285-13":0,"RA286-12":1,"RA286-18":1,"RA387-04":0,"RA387-10":1,"RA388-07":0,"RA388-12":1,"RA388-14":2,"RA389-02":0,"RA389-10":1,"RA492-07":1,"RA493-09":1,"RA494-12":2,"RA495-02":1,"RA280-11":1,"RA280-12":1,"RA281-12":1,"RA281-19":1,"RA282-03":0,"RA282-07":1,"RA282-18":0,"RA282-20":0,"RA384-12":1,"RA384-13":1,"RA385-16":0,"RA385-19":2,"RA386-01":0,"RA489-13":1,"RA490-15":0,"RA491-13":1,"RA276-03":1,"RA276-18":0,"RA277-06":1,"RA277-11":1,"RA277-19":0,"RA278-01":0,"RA278-08":2,"RA278-20":1,"RA279-07":1,"RA279-08":2,"RA279-15":0,"RA381-01":1,"RA381-10":1,"RA381-11":2,"RA382-09":1,"RA383-09":1,"RA383-14":1,"RA487-12":1,"RA488-09":1,"RA271-11":1,"RA271-18":1,"RA272-11":2,"RA272-12":1,"RA273-05":1,"RA273-10":1,"RA273-18":1,"RA275-02":1,"RA275-19":2,"RA378-04":0,"RA379-03":1,"RA379-08":1,"RA380-04":1,"RA482-05":2,"RA483-16":2,"RA484-09":2,"RA485-05":1,"RA486-10":1,"RA266-12":1,"RA266-20":0,"RA267-06":0,"RA267-12":1,"RA267-19":1,"RA269-08":1,"RA270-10":1,"RA270-16":2,"RA270-17":1,"RA375-09":1,"RA376-10":1,"RA377-03":0,"RA477-12":2,"RA478-09":1,"RA479-10":1,"RA479-14":1,"RA480-11":1,"RA480-20":2,"RA1103-03":1,"RA1103-10":2,"RA1103-11":2,"RA1103-12":2,"RA1104-12":2,"RA1104-17":0,"RA2100-12":2,"RA2100-19":1,"RA2100-20":1,"RA2101-08":2,"RA2101-16":1,"RA3101-16":2,"RA3102-16":1,"RA4109-14":2,"RA4110-10":1,"RB312-14":1,"RB313-06":1,"RB313-11":1,"RB313-16":1,"RB313-20":1,"RB431-15":1,"RB432-05":1,"RA1101-03":0,"RA1101-07":1,"RA1101-08":1,"RA1101-13":2,"RA1102-05":1,"RA1102-11":1,"RA1102-17":2,"RA298-02":1,"RA298-03":1,"RA299-10":1,"RA3100-10":2,"RA399-06":1,"RA4108-12":2,"RA4108-16":1,"RB310-02":1,"RB311-02":1,"RB311-16":2,"RB311-18":1,"RB311-19":1,"RB311-20":2,"RB429-12":1,"RB430-02":0,"RB430-15":1,"RB430-18":1,"RA1100-10":1,"RA1100-19":0,"RA1100-20":1,"RA199-01":0,"RA199-06":1,"RA199-11":1,"RA199-12":1,"RA199-17":1,"RA294-13":0,"RA295-06":1,"RA295-18":1,"RA295-19":1,"RA295-20":1,"RA296-06":1,"RA296-11":1,"RA297-17":2,"RA396-04":2,"RA397-09":2,"RA397-15":2,"RA397-18":1,"RA397-19":1,"RA397-20":1,"RA398-16":1,"RA4104-09":2,"RA4105-06":2,"RA4106-18":0,"RA4106-20":1,"RB307-13":0,"RB307-14":1,"RB308-03":1,"RB308-15":1,"RB426-02":0,"RB427-11":2,"RB427-17":2,"RB428-17":1,"RA197-05":1,"RA197-06":1,"RA197-08":2,"RA197-13":2,"RA198-01":1,"RA198-08":2,"RA198-11":2,"RA198-14":0,"RA198-16":1,"RA290-12":1,"RA290-15":0,"RA290-18":1,"RA291-10":1,"RA291-17":2,"RA292-10":1,"RA292-12":1,"RA292-15":1,"RA293-02":1,"RA393-09":1,"RA394-08":1,"RA394-16":1,"RA394-17":2,"RA395-04":1,"RA4100-13":1,"RA4101-15":2,"RA4103-16":1,"RB304-12":1,"RB304-19":1,"RB304-20":1,"RB305-07":1,"RB305-12":2,"RB305-17":2,"RB306-10":1,"RB306-13":1,"RB422-07":1,"RB422-11":1,"RB424-09":1,"RB425-04":1,"RA196-04":1,"RA196-06":1,"RA196-09":1,"RA196-12":2,"RA196-17":2,"RA287-04":0,"RA287-18":1,"RA287-19":1,"RA287-20":2,"RA288-03":1,"RA289-03":1,"RA390-01":0,"RA390-13":1,"RA392-07":1,"RA392-14":1,"RA496-16":1,"RA497-16":1,"RA498-15":1,"RB301-16":2,"RB302-02":0,"RB302-05":1,"RB302-17":2,"RB303-08":1,"RB418-09":1,"RB420-06":0,"RB420-13":2,"RB421-06":0,"RB421-18":1,"RB421-19":1,"RA387-19":2,"RA388-11":2,"RA389-07":1,"RA389-11":0,"RA492-04":2,"RA493-15":1,"RA281-13":2,"RA384-16":1,"RA385-04":1,"RA385-11":1,"RA386-19":2,"RA489-10":1,"RA491-17":1,"RA381-07":1,"RA382-03":0,"RA487-07":1,"RA488-17":0,"RA378-13":2,"RA379-09":1,"RA380-12":2,"RA483-17":1,"RA484-17":2,"RA484-18":2,"RA486-14":1,"RA486-20":2,"RA375-05":1,"RA376-13":2,"RA377-05":2,"RA477-20":2,"RA478-04":0,"RA478-18":2,"RA479-04":1,"RA3101-10":1,"RA3101-13":0,"RA3101-18":0,"RA3101-19":1,"RA3102-05":0,"RA3102-10":1,"RA3102-11":2,"RA3102-17":2,"RA3102-18":2,"RA4109-10":2,"RA4109-16":2,"RA4110-16":1,"RA4110-19":1,"RA4110-20":1,"RB312-06":1,"RB312-17":2,"RB313-05":2,"RB313-14":1,"RB431-06":1,"RB432-16":1,"RB432-19":1,"RA3100-18":0,"RA3100-19":1,"RA3100-20":1,"RA399-11":1,"RA4107-11":1,"RA4108-09":2,"RB310-11":2,"RB310-12":1,"RB310-15":2,"RB311-05":1,"RB311-09":2,"RB429-09":1,"RB430-03":0,"RA396-03":2,"RA396-15":1,"RA397-17":2,"RA398-05":2,"RA398-10":1,"RA4104-11":2,"RA4105-15":1,"RA4106-15":0,"RB307-03":0,"RB308-05":0,"RB308-10":1,"RB309-05":0,"RB309-17":1,"RB426-07":1,"RB428-10":1,"RA393-03":0,"RA393-14":1,"RA393-17":2,"RA394-12":1,"RA395-02":1,"RA395-11":2,"RA4100-04":1,"RA4101-07":1,"RA4102-02":0,"RA4102-13":2,"RA4103-13":0,"RA4103-15":1,"RB304-09":1,"RB304-18":0,"RB305-10":2,"RB306-11":1,"RB422-06":0,"RB423-17":1,"RB424-20":1,"RB425-10":2,"RB425-13":2,"RB425-15":1,"RA390-09":1,"RA390-16":2,"RA391-01":0,"RA391-17":2,"RA392-11":1,"RA392-12":2,"RA392-17":1,"RA496-11":1,"RA497-05":1,"RA498-10":2,"RA498-16":1,"RA499-03":0,"RA499-12":1,"RB301-08":2,"RB301-14":1,"RB302-03":0,"RB302-11":1,"RB303-05":1,"RB303-11":2,"RB303-17":0,"RB418-04":0,"RB418-15":1,"RB419-17":0,"RB420-15":0,"RB420-17":1,"RB421-10":2,"RA387-05":1,"RA387-17":1,"RA387-18":2,"RA388-03":0,"RA388-05":2,"RA388-06":1,"RA388-13":2,"RA388-16":1,"RA388-19":1,"RA389-04":0,"RA389-12":1,"RA389-20":2,"RA492-13":1,"RA492-15":2,"RA493-10":1,"RA493-12":1,"RA493-13":2,"RA494-14":1,"RA495-08":2,"RA495-12":2,"RA495-18":1,"RA384-02":1,"RA384-08":1,"RA384-18":1,"RA385-01":2,"RA385-20":1,"RA386-06":1,"RA386-12":2,"RA490-05":1,"RA490-09":2,"RA491-16":1,"RA491-20":1,"RA381-19":2,"RA381-20":2,"RA382-15":1,"RA382-20":1,"RA383-18":1,"RA383-19":0,"RA487-10":1,"RA487-18":1,"RA488-04":2,"RA488-13":2,"RA378-06":0,"RA378-12":2,"RA378-18":1,"RA379-12":1,"RA379-18":1,"RA380-06":0,"RA380-13":2,"RA380-16":1,"RA482-13":1,"RA482-17":2,"RA483-20":2,"RA484-04":1,"RA484-08":1,"RA485-17":0,"RA485-19":0,"RA486-09":1,"RA486-16":1,"RA375-12":2,"RA375-15":1,"RA375-20":1,"RA376-06":0,"RA376-20":1,"RA377-10":2,"RA377-13":0,"RA477-06":1,"RA478-03":0,"RA479-05":0,"RA479-17":2,"RA480-18":2,"RA480-19":1,"RA481-02":1,"RA2100-06":1,"RA2100-16":1,"RA2100-17":1,"RA2101-06":0,"RA2101-10":2,"RA2101-17":2,"RA3101-04":1,"RA3101-05":1,"RA3101-20":2,"RA3102-12":2,"RA4109-15":1,"RA4110-17":1,"RB312-05":0,"RB313-12":2,"RB313-15":0,"RB431-04":0,"RB432-06":1,"RA298-05":1,"RA299-15":0,"RA3100-04":2,"RA3100-12":2,"RA3100-14":1,"RA3100-17":2,"RA399-15":1,"RA4108-03":1,"RB310-01":0,"RB311-03":0,"RB311-12":2,"RB429-05":1,"RB429-13":1,"RA294-03":1,"RA294-05":0,"RA294-14":1,"RA294-17":2,"RA295-14":1,"RA295-15":1,"RA295-17":1,"RA296-10":1,"RA296-15":1,"RA296-16":1,"RA297-03":1,"RA297-16":2,"RA396-06":1,"RA396-11":1,"RA397-05":1,"RA397-14":1,"RA398-15":1,"RA398-18":1,"RA398-19":1,"RA398-20":1,"RA4104-17":1,"RA4105-16":2,"RA4106-10":1,"RB307-08":2,"RB307-17":0,"RB308-12":1,"RB308-18":1,"RB308-19":0,"RB308-20":0,"RB309-04":1,"RB426-15":1,"RB427-06":1,"RB428-05":0,"RB428-16":1,"RA290-06":1,"RA290-10":1,"RA290-19":1,"RA290-20":2,"RA291-05":2,"RA291-14":2,"RA292-07":1,"RA292-11":2,"RA292-16":2,"RA293-05":1,"RA293-16":1,"RA293-17":1,"RA393-15":2,"RA395-07":1,"RA395-13":1,"RA395-15":2,"RA4100-03":1,"RA4100-15":1,"RA4102-08":1,"RA4103-02":0,"RA4103-08":1,"RA4103-17":1,"RB305-02":1,"RB305-06":1,"RB306-03":0,"RB306-14":1,"RB423-04":1,"RB424-19":1,"RA287-09":1,"RA287-15":2,"RA288-16":1,"RA289-13":0,"RA289-17":2,"RA390-11":2,"RA391-05":1,"RA391-14":1,"RA392-03":0,"RA392-18":1,"RA496-09":1,"RA497-06":2,"RA497-08":1,"RA498-04":1,"RA499-14":2,"RB301-06":1,"RB301-12":2,"RB303-16":2,"RB418-03":0,"RB418-05":1,"RB419-15":1,"RB421-01":1,"RA387-06":1,"RA388-20":2,"RA389-05":1,"RA492-17":2,"RA493-16":1,"RA494-06":1,"RA494-18":1,"RA495-10":1,"RA495-19":2,"RA384-20":2,"RA385-18":2,"RA386-18":1,"RA489-12":2,"RA489-18":2,"RA490-16":2,"RA491-03":1,"RA491-05":1,"RA381-12":1,"RA381-18":2,"RA382-19":1,"RA383-13":2,"RA383-15":1,"RA487-02":0,"RA487-17":1,"RA488-05":1,"RA488-16":1,"RA378-05":1,"RA379-05":1,"RA380-18":1,"RA482-07":1,"RA482-10":1,"RA483-19":2,"RA484-19":1,"RA485-06":0,"RA485-09":2,"RA486-07":1,"RA375-10":1,"RA375-13":2,"RA376-12":1,"RA376-15":2,"RA376-19":2,"RA477-10":1,"RA477-16":1,"RA478-16":2,"RA479-15":1,"RA481-16":1,"RA481-19":1,"RA1103-04":0,"RA1103-07":1,"RA1103-17":2,"RA1104-03":1,"RA1104-06":1,"RA1104-09":1,"RA1104-19":0,"RA2100-05":1,"RA2100-18":0,"RA3101-14":1,"RA4109-02":1,"RB312-04":1,"RB431-07":1,"RA1101-04":1,"RA1101-14":1,"RA1101-15":1,"RA1101-17":2,"RA1102-09":1,"RA1102-15":1,"RA1102-18":0,"RA1102-19":0,"RA1102-20":2,"RA298-12":1,"RA299-07":1,"RA299-19":1,"RA299-20":1,"RA399-13":1,"RB310-09":1,"RA1100-18":0,"RA199-14":1,"RA294-07":1,"RA295-10":1,"RA296-12":2,"RA297-02":2,"RA297-15":1,"RA396-07":1,"RA397-16":2,"RA398-07":1,"RA398-12":1,"RA4104-16":2,"RA4105-12":1,"RA4106-19":1,"RB307-20":1,"RB309-18":1,"RB309-19":1,"RB309-20":1,"RA197-12":1,"RA198-09":1,"RA198-10":1,"RA290-07":1,"RA291-15":2,"RA292-03":1,"RA293-08":1,"RA293-11":1,"RA394-18":2,"RA395-10":1,"RA395-18":1,"RA4100-17":1,"RA4101-03":1,"RA4102-01":0,"RB304-11":1,"RB305-13":1,"RB306-07":0,"RB422-04":1,"RB422-10":1,"RB423-01":0,"RB424-13":1,"RA196-01":0,"RA287-13":1,"RA288-15":1,"RA288-18":1,"RA288-19":2,"RA289-10":1,"RA289-16":2,"RA390-05":1,"RA391-03":0,"RA496-03":1,"RA497-01":0,"RA499-15":2,"RB301-10":1,"RA284-03":1,"RA387-12":1,"RA389-03":1,"RA389-17":2,"RA493-01":1,"RA494-04":1,"RA495-17":1,"RA384-06":2,"RA384-19":2,"RA385-08":2,"RA386-20":2,"RA489-19":2,"RA490-06":1,"RA490-08":1,"RA381-02":1,"RA381-06":2,"RA382-10":1,"RA383-03":1,"RA383-12":1,"RA488-10":1,"RA378-19":2,"RA379-19":1,"RA380-19":1,"RA482-06":1,"RA482-19":1,"RA483-05":1,"RA485-16":1,"RA486-08":1,"RA268-03":1,"RA375-11":1,"RA377-07":1,"RA477-01":0,"RA477-19":1,"RA478-15":1,"RA479-16":0,"RA480-10":2,"RA481-05":1,"RA481-20":2,"RA4109-05":1,"RA4109-11":1,"RA4109-17":2,"RA4110-01":1,"RA4110-06":2,"RA4110-12":2,"RB431-08":2,"RB431-13":1,"RA4107-03":1,"RA4107-07":1,"RA4107-13":1,"RA4107-14":2,"RA4107-16":2,"RA4107-19":2,"RA4107-20":2,"RA4108-05":1,"RA4108-06":2,"RA4108-17":2,"RB430-05":1,"RB430-12":1,"RB430-14":2,"RA4104-12":2,"RA4104-18":0,"RA4104-19":1,"RA4104-20":2,"RA4105-05":1,"RA4105-07":1,"RA4105-18":1,"RA4105-19":1,"RA4105-20":1,"RA4106-09":1,"RA4106-11":1,"RB427-12":1,"RB428-13":0,"RA4100-16":2,"RA4100-18":1,"RA4100-19":1,"RA4100-20":1,"RA4101-05":1,"RA4101-16":1,"RA4101-17":2,"RA4102-05":1,"RA4102-16":1,"RA4103-09":1,"RA4103-10":1,"RA4103-11":1,"RB423-03":1,"RB423-11":1,"RB424-11":1,"RB425-05":1,"RB425-11":1,"RB425-16":2,"RA496-04":1,"RA496-12":1,"RA496-17":2,"RA497-12":2,"RA497-17":2,"RA498-05":1,"RA498-09":1,"RA498-13":1,"RA499-06":2,"RA499-09":2,"RA499-17":2,"RB419-02":1,"RB421-03":0,"RA492-06":2,"RA492-12":1,"RA493-05":1,"RA493-19":1,"RA494-05":1,"RA494-07":2,"RA494-11":1,"RA495-07":1,"RA495-13":1,"RA489-03":1,"RA489-07":1,"RA489-11":1,"RA489-20":2,"RA490-10":2,"RA490-12":1,"RA491-12":2,"RA491-15":0,"RA487-06":1,"RA487-20":2,"RA488-07":2,"RA482-11":1,"RA482-14":1,"RA482-18":1,"RA483-09":1,"RA483-18":2,"RA484-12":1,"RA484-15":0,"RA485-13":1,"RA485-18":1,"RA486-02":0,"RA486-11":2,"RA478-10":2,"RA478-11":2,"RA479-18":2,"RA479-19":1,"RA480-08":2,"RA480-14":1,"RA480-15":1,"RA480-16":1,"RA481-03":1,"RA481-11":1,"RA2100-01":0,"RA3102-04":1,"RA3102-06":1,"RA4109-09":1,"RA4110-11":1,"RA4110-15":2,"RB312-03":0,"RB431-05":1,"RA298-14":1,"RA299-04":0,"RA399-03":1,"RA399-04":1,"RA4107-09":1,"RB429-02":1,"RB429-03":1,"RA396-18":1,"RA396-19":2,"RA396-20":0,"RA397-06":1,"RA398-06":1,"RA4104-10":1,"RA4105-02":1,"RA4105-10":2,"RA4106-01":0,"RA4106-03":1,"RA4106-16":2,"RB307-06":0,"RB309-12":2,"RB426-01":0,"RB427-08":1,"RB428-03":0,"RA393-11":1,"RA394-11":1,"RA395-09":1,"RA4100-10":1,"RA4101-02":1,"RA4101-10":1,"RA4102-04":1,"RA4102-10":1,"RA4103-05":0,"RB306-18":1,"RB422-14":0,"RB423-08":1,"RB423-19":1,"RB423-20":1,"RA288-10":1,"RA289-07":1,"RA390-06":1,"RA391-15":1,"RA392-05":1,"RA392-19":1,"RA392-20":1,"RA496-06":2,"RA497-18":0,"RA497-19":1,"RA497-20":2,"RA498-17":1,"RA499-13":1,"RA499-16":2,"RB301-18":0,"RB301-19":1,"RB302-13":1,"RB303-06":0,"RB419-11":1,"RB420-09":1,"RA387-11":1,"RA389-06":2,"RA492-03":1,"RA384-10":2,"RA386-05":1,"RA382-14":1,"RA382-16":1,"RA378-20":2,"RA379-06":1,"RA379-17":0,"RA380-05":1,"RA380-11":1,"RA484-10":2,"RA375-03":0,"RA375-16":1,"RA376-05":1,"RA377-09":1,"RA377-11":1,"RA479-11":1,"RA481-17":1,"RA4109-12":2,"RA4109-18":1,"RA4109-19":2,"RA4110-03":1,"RB431-17":2,"RB432-04":2,"RA4107-12":1,"RA4108-11":1,"RB429-14":1,"RB430-17":1,"RA4104-05":2,"RA4104-14":1,"RA4105-09":2,"RA4106-07":1,"RA4106-17":1,"RB426-12":2,"RB427-05":1,"RB428-08":1,"RA4100-07":1,"RA4101-06":1,"RA4102-06":1,"RA4103-07":2,"RA4103-12":2,"RB422-13":1,"RB423-13":1,"RB424-05":0,"RB424-16":1,"RB425-17":2,"RA496-18":1,"RA496-19":1,"RA496-20":2,"RA497-11":1,"RA497-15":0,"RA498-11":1,"RA499-04":1,"RA499-07":2,"RB418-02":0,"RB419-08":1,"RB420-07":0,"RB421-02":2,"RB421-11":1,"RA492-11":1,"RA492-14":1,"RA493-11":2,"RA494-08":1,"RA495-14":1,"RA495-15":2,"RA385-12":1,"RA489-08":2,"RA489-09":1,"RA490-20":1,"RA491-11":1,"RA491-14":0,"RA487-04":0,"RA487-13":2,"RA488-14":1,"RA482-03":1,"RA483-11":1,"RA484-16":1,"RA486-19":1,"RA477-03":0,"RA477-07":1,"RA478-05":1,"RA478-12":1,"RA479-12":1,"RA480-02":2,"RA480-09":1,"RA481-12":2,"RA481-13":1,"RB312-01":0,"RB313-18":1,"RB313-19":1,"RB431-02":2,"RB432-18":1,"RB432-20":1,"RA399-14":2,"RB310-07":1,"RB430-19":2,"RB430-20":1,"RB307-18":1,"RB307-19":2,"RB309-14":1,"RB426-13":1,"RB426-18":1,"RB426-19":1,"RB426-20":1,"RB427-03":0,"RB427-18":0,"RB427-19":1,"RB427-20":1,"RA197-11":1,"RA393-13":2,"RB304-03":1,"RB304-05":0,"RB304-17":2,"RB422-05":2,"RB422-16":1,"RB424-04":1,"RB424-18":2,"RB425-18":0,"RB425-19":1,"RB425-20":1,"RA288-09":1,"RA391-12":1,"RB418-12":1,"RB419-04":0,"RB419-07":1,"RB419-16":2,"RB419-18":1,"RB419-19":1,"RB419-20":1,"RB420-14":1,"RA195-20":2,"RA189-17":1,"RA270-05":1,"RA376-14":1,"RA377-12":1,"RA478-17":1,"RB431-03":1,"RB432-07":1,"RB429-01":0,"RB426-05":1,"RB427-02":0,"RB428-02":0,"RB423-05":1,"RB424-06":1,"RB425-02":0,"RB418-07":0,"RB419-14":1,"RB421-07":1,"RA492-16":2,"RA493-17":1,"RA493-20":2,"RA494-03":0,"RA494-20":1,"RA495-11":1,"RA495-20":1,"RA489-17":2,"RA490-11":1,"RA490-19":1,"RA491-19":1,"RA487-19":1,"RA488-12":2,"RA488-19":1,"RA482-16":1,"RA483-10":1,"RA484-05":1,"RA485-04":1,"RA485-20":1,"RA486-05":1,"RA477-09":1,"RA478-13":2,"RA478-20":2,"RA479-06":1,"RA479-20":1,"RA480-13":1,"RA481-08":1,"RA481-14":1,"RA4100-06":1,"RB301-03":0,"RB421-13":1,"RB421-15":1,"RA284-17":0,"RA489-04":2,"RA490-18":2,"RA491-09":1,"RA381-03":1,"RA273-19":2};
+function difficulty(q){ var d=DIFF[q.id]; return d===0?"易":(d===2?"難":"中"); }
+function difficultyClass(d){ return d==="易" ? "diff-easy" : (d==="難" ? "diff-hard" : "diff-medium"); }
+function matchesSubject(q, v){ return v!=="other"; }
+function decodeObfuscated(s){
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ 0x5A;
+  return new TextDecoder("utf-8").decode(bytes);
+}
+/* image shards */
+var shardCache = {}, shardPending = {};
+function loadShard(n){
+  if (shardCache[n]) return Promise.resolve(shardCache[n]);
+  if (!shardPending[n]) shardPending[n] = db.collection("site").doc("img_"+String(n).padStart(3,"0")).get()
+    .then(function(snap){ return JSON.parse(snap.data().json); })
+    .then(function(j){ shardCache[n]=j; return j; })
+    .catch(function(err){ delete shardPending[n]; throw err; });
+  return shardPending[n];
+}
+function fillImg(img, name, retry){
+  var n = SHARD_OF[name];
+  if (n === undefined){ img.classList.remove("loading"); img.alt = "圖片載入失敗"; return; }
+  img.classList.add("loading");
+  img.alt = "圖片載入中…";
+  img.onload = function(){ img.classList.remove("loading"); };
+  loadShard(n).then(function(j){
+    if (j[name]){ img.src = "data:image/webp;base64," + j[name]; img.alt = "題目截圖"; if (img.complete && img.naturalHeight) img.classList.remove("loading"); }
+    else { img.classList.remove("loading"); img.alt = "圖片載入失敗"; }
+  }).catch(function(){
+    if (!retry){ setTimeout(function(){ fillImg(img, name, true); }, 800); }
+    else { img.classList.remove("loading"); img.alt = "圖片載入失敗，點一下重試"; }
+  });
+}
+
+/* home */
+function renderHome(){
+  var doneTotal = DATA.filter(function(q){ return isDone(q.id); }).length;
+  document.getElementById("stat-done").textContent = doneTotal;
+  document.getElementById("stat-fav").textContent = DATA.filter(function(q){ return isFav(q.id); }).length;
+  var box = document.getElementById("units"); box.innerHTML = "";
+  UNITS.forEach(function(u){
+    var qs = DATA.filter(function(q){ return q.unit===u || q.unit2===u; });
+    if (!qs.length) return;
+    var main = qs.filter(function(q){ return q.unit===u; }).length;
+    var done = qs.filter(function(q){ return isDone(q.id); }).length;
+    var b = document.createElement("button");
+    b.className = "unit"; b.type = "button";
+    b.innerHTML = '<div class="name">'+esc(u)+'</div><div class="meta">共 '+qs.length+' 題（主單元 '+main+'）・已做過 '+done+'</div>'+
+      '<div class="bar"><i style="width:'+(qs.length?Math.round(done/qs.length*100):0)+'%"></i></div>';
+    b.addEventListener("click", function(){ openUnit(u); });
+    box.appendChild(b);
+  });
+}
+
+/* list */
+var currentUnit = null;
+/* 隨機練習：一次一題。practiceScope 為 "unit"（本單元）或 "all"（全站） */
+var practiceMode = false, practiceScope = null, practiceId = null, practicePoolSize = 0;
+var filter = { subject:"A", type:"all", year:"all", showAll:false, favOnly:false, doneOnly:false, diff:{ "易":true, "中":true, "難":true } };
+var shown = 20, currentList = [];
+function practicePool(){
+  return DATA.filter(function(q){
+    if (practiceScope==="unit" && q.unit!==currentUnit && q.unit2!==currentUnit) return false;
+    if (!matchesSubject(q, filter.subject)) return false;
+    if (filter.type!=="all" && q.type!==filter.type) return false;
+    if (!filter.diff[difficulty(q)]) return false;
+    if (filter.year!=="all" && String(q.year)!==filter.year) return false;
+    if (filter.favOnly && !isFav(q.id)) return false;
+    if (filter.doneOnly){ if (!isDone(q.id)) return false; }
+    else if (!filter.favOnly && isDone(q.id)) return false;
+    return true;
+  });
+}
+function pickPractice(excludeId){
+  var pool = practicePool();
+  practicePoolSize = pool.length;
+  if (!pool.length){ practiceId = null; currentList = []; return; }
+  var choices = pool.filter(function(q){ return q.id !== excludeId; });
+  if (!choices.length) choices = pool;
+  var q = choices[Math.floor(Math.random()*choices.length)];
+  practiceId = q.id;
+  currentList = [q];
+}
+function applyFilter(){
+  if (practiceMode){
+    /* 篩選改變時，若目前這題已不在池中就換一題；還在就保留 */
+    var pool = practicePool();
+    practicePoolSize = pool.length;
+    var cur = null;
+    for (var i=0;i<pool.length;i++){ if (pool[i].id===practiceId){ cur = pool[i]; break; } }
+    if (cur) currentList = [cur]; else pickPractice(null);
+    document.getElementById("count").textContent = countText();
+    renderCards();
+    return;
+  }
+  var list = DATA.filter(function(q){
+    if (currentUnit && q.unit!==currentUnit && q.unit2!==currentUnit) return false;
+    if (!matchesSubject(q, filter.subject)) return false;
+    if (filter.type!=="all" && q.type!==filter.type) return false;
+    if (!filter.diff[difficulty(q)]) return false;
+    if (filter.year!=="all" && String(q.year)!==filter.year) return false;
+    if (filter.favOnly && !isFav(q.id)) return false;
+    if (filter.doneOnly && !isDone(q.id)) return false;
+    if (!filter.favOnly && !filter.doneOnly && !filter.showAll && isDone(q.id)) return false;
+    return true;
+  });
+  currentList = list;
+  document.getElementById("count").textContent = countText();
+  renderCards();
+}
+function countText(){
+  if (!filter.diff["易"] && !filter.diff["中"] && !filter.diff["難"])
+    return "請至少選一種難易度（易／中／難）。";
+  if (practiceMode){
+    if (!currentList.length) return (filter.favOnly || filter.doneOnly) ? "隨機練習：沒有符合條件的題目。" : "隨機練習：符合條件的未做過題目都做完了。";
+    return "隨機練習中（"+(practiceScope==="unit"?"本單元":"全站")+"，"+(filter.doneOnly?"只抽已做過":(filter.favOnly?"只抽最愛":"未做過"))+"，依目前篩選，還剩 "+practicePoolSize+" 題）";
+  }
+  return "符合條件 "+currentList.length+" 題" + (filter.doneOnly?"（只看已做過）":(filter.favOnly?"（只看最愛，含已做過）":(filter.showAll?"":"（已做過的不顯示）")));
+}
+function syncRandomButtons(){
+  var inUnit = !!currentUnit;
+  document.getElementById("unit-random-row").classList.toggle("hidden", !inUnit && !filter.favOnly && !filter.doneOnly && !practiceMode);
+  document.getElementById("btn-unit-random").classList.toggle("hidden", practiceMode || (!inUnit && !filter.favOnly && !filter.doneOnly));
+  document.getElementById("btn-next").classList.toggle("hidden", !practiceMode);
+  document.getElementById("btn-done-next").classList.toggle("hidden", !practiceMode);
+  document.getElementById("btn-end-practice").classList.toggle("hidden", !practiceMode);
+  document.getElementById("unit-random-note").textContent = practiceMode ?
+    "一次一題；「下一題」不標記直接換題" :
+    (filter.doneOnly ? "一次一題，從已做過的題目隨機抽（依上方篩選）" : (filter.favOnly ? "一次一題，從最愛題目隨機抽（依上方篩選）" : "一次一題，從本單元未做過的題目隨機抽（依上方篩選）"));
+}
+function startPractice(scope){
+  practiceMode = true; practiceScope = scope; practiceId = null; shown = 20;
+  syncRandomButtons();
+  pickPractice(null);
+  document.getElementById("count").textContent = countText();
+  renderCards();
+  window.scrollTo(0,0);
+}
+function nextPractice(markDone){
+  if (markDone && practiceId){
+    records[practiceId] = records[practiceId] || {};
+    records[practiceId].mark = "done";
+    save();
+  }
+  pickPractice(markDone ? null : practiceId);
+  document.getElementById("count").textContent = countText();
+  renderCards();
+  window.scrollTo(0,0);
+}
+function endPractice(){
+  var scope = practiceScope;
+  practiceMode = false; practiceScope = null; practiceId = null; shown = 20;
+  if (scope==="all" && !currentUnit){
+    document.getElementById("unit-title").textContent = filter.doneOnly ? "已做過的題目" : (filter.favOnly ? "★ 我的最愛" : "全部題目");
+  }
+  syncRandomButtons();
+  applyFilter();
+  window.scrollTo(0,0);
+}
+function cardHTML(q){
+  var done = isDone(q.id), fav = isFav(q.id);
+  var diff = difficulty(q);
+  var h = '<article class="card" data-id="'+esc(q.id)+'"><div class="head"><span class="qid">第 '+q.no+' 題</span>'+
+    '<span class="tag">'+esc(q.type)+'</span><span class="tag '+difficultyClass(diff)+'">'+diff+'</span><span class="tag">'+subjectLabel(q)+' '+q.year+'</span>'+
+    (practiceMode && practiceScope==="all" ? '' : '<span class="tag">'+esc(q.unit)+'</span>') +
+    (practiceMode && practiceScope==="all" ? '' : (q.unit2 && q.unit2!==currentUnit ? '<span class="tag">次：'+esc(q.unit2)+'</span>' : '')) +
+    (done ? '<span class="tag done-tag">已做過</span>' : '') +
+    (fav ? '<span class="tag fav-tag">★ 最愛</span>' : '') +
+    (SIMILAR[q.id] ? '<span class="tag'+(isSimilarDone(q.id)?' sim-done':'')+'">類似題'+(isSimilarDone(q.id)?'已完成':'')+'</span>' : '') + '</div>'+
+    '<div class="paper">'+esc(q.paper)+'</div>';
+  if (q.shared){
+    h += '<div class="paper" style="margin-top:.6rem">題組共同題幹</div><div class="imgs">'+
+      '<button type="button" class="zoom"><img data-img="'+esc(q.shared)+'" alt="題組共同題幹截圖"></button></div>';
+  }
+  if (q.imgs && q.imgs.length){
+    h += '<div class="imgs">' + q.imgs.map(function(f){
+      return '<button type="button" class="zoom"><img data-img="'+esc(f)+'" alt="第 '+q.no+' 題題目截圖"></button>';
+    }).join("") + '</div>';
+  } else {
+    h += '<p class="stem">'+esc(q.stem)+'</p><p class="stem"><a href="'+esc(q.src)+'#page='+q.page+'" target="_blank" rel="noopener">開啟原卷第 '+q.page+' 頁看題目</a></p>';
+  }
+  h += '<div class="actions">'+
+    '<button type="button" class="btn act-ans">看答案</button>'+
+    (q.sol && q.sol.length ? '<a class="btn" style="text-decoration:none" href="'+esc(q.sol[0])+'" target="_blank" rel="noopener">看詳解</a>' : '')+
+    '<a class="btn" style="text-decoration:none" href="'+esc(q.src)+'#page='+q.page+'" target="_blank" rel="noopener">原卷</a>'+
+    '<button type="button" class="btn done-btn act-done" aria-pressed="'+done+'">'+(done?"取消已做過":"已做過")+'</button>'+
+    '<button type="button" class="btn fav-btn act-fav" aria-pressed="'+fav+'">'+(fav?"★ 取消最愛":"☆ 加入最愛")+'</button>'+
+    (SIMILAR[q.id] ? '<button type="button" class="btn act-similar">類似題挑戰</button>' : '')+
+    '</div><div class="ans-slot"></div><div class="sim-slot"></div></article>';
+  return h;
+}
+function renderCards(){
+  var box = document.getElementById("cards");
+  var slice = currentList.slice(0, shown);
+  box.innerHTML = slice.length ? slice.map(cardHTML).join("") :
+    ((!filter.diff["易"] && !filter.diff["中"] && !filter.diff["難"]) ?
+      '<p class="count">請至少選一種難易度（易／中／難）。</p>' :
+    (practiceMode ?
+      '<p class="count">符合條件的未做過題目都做完了。可以調整上方篩選，或按「結束練習回列表」。</p>' :
+      (filter.doneOnly ?
+        '<p class="count">還沒有符合條件的已做過題目。做完題目按「已做過」就會出現在這裡。</p>' :
+      (filter.favOnly ?
+        '<p class="count">還沒有符合條件的最愛題目。在題目卡片按「☆ 加入最愛」就會加進來。</p>' :
+        '<p class="count">這一區的題目都做完了。可以切換「顯示全部（含已做過）」回顧，或回單元牆挑其他單元。</p>'))));
+  box.querySelectorAll("img[data-img]").forEach(function(img){ fillImg(img, img.getAttribute("data-img")); });
+  document.getElementById("btn-more").style.display = (!practiceMode && currentList.length > shown) ? "" : "none";
+}
+function openUnit(u){
+  currentUnit = u; practiceMode = false; practiceScope = null; practiceId = null; shown = 20;
+  filter.favOnly = false; document.getElementById("chk-fav").checked = false;
+  filter.doneOnly = false; document.getElementById("chk-done").checked = false;
+  syncRandomButtons();
+  document.getElementById("unit-title").textContent = u;
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("list-view").classList.remove("hidden");
+  window.scrollTo(0,0);
+  applyFilter();
+}
+function goHome(){
+  practiceMode = false; practiceScope = null; practiceId = null;
+  filter.favOnly = false; document.getElementById("chk-fav").checked = false;
+  filter.doneOnly = false; document.getElementById("chk-done").checked = false;
+  document.getElementById("list-view").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  renderHome(); window.scrollTo(0,0);
+}
+document.getElementById("btn-back").addEventListener("click", goHome);
+document.getElementById("btn-unit-random").addEventListener("click", function(){
+  startPractice(currentUnit ? "unit" : "all");
+});
+document.getElementById("btn-favorites").addEventListener("click", function(){
+  currentUnit = null; practiceMode = false; practiceScope = null; practiceId = null; shown = 20;
+  filter.favOnly = true; document.getElementById("chk-fav").checked = true;
+  filter.doneOnly = false; document.getElementById("chk-done").checked = false;
+  syncRandomButtons();
+  document.getElementById("unit-title").textContent = "★ 我的最愛";
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("list-view").classList.remove("hidden");
+  window.scrollTo(0,0);
+  applyFilter();
+});
+document.getElementById("btn-done-list").addEventListener("click", function(){
+  currentUnit = null; practiceMode = false; practiceScope = null; practiceId = null; shown = 20;
+  filter.doneOnly = true; document.getElementById("chk-done").checked = true;
+  filter.favOnly = false; document.getElementById("chk-fav").checked = false;
+  syncRandomButtons();
+  document.getElementById("unit-title").textContent = "已做過的題目";
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("list-view").classList.remove("hidden");
+  window.scrollTo(0,0);
+  applyFilter();
+});
+document.getElementById("btn-next").addEventListener("click", function(){
+  nextPractice(false);
+});
+document.getElementById("btn-done-next").addEventListener("click", function(){
+  nextPractice(true);
+});
+document.getElementById("btn-end-practice").addEventListener("click", function(){
+  endPractice();
+});
+document.getElementById("btn-random").addEventListener("click", function(){
+  currentUnit = null;
+  filter.favOnly = false; document.getElementById("chk-fav").checked = false;
+  filter.doneOnly = false; document.getElementById("chk-done").checked = false;
+  document.getElementById("unit-title").textContent = "隨機練習（全站，未做過）";
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("list-view").classList.remove("hidden");
+  startPractice("all");
+});
+document.getElementById("btn-more").addEventListener("click", function(){ shown += 20; renderCards(); });
+function seg(id, key){
+  document.getElementById(id).addEventListener("click", function(e){
+    var btn = e.target.closest(".chip"); if (!btn) return;
+    this.querySelectorAll(".chip").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    filter[key] = btn.getAttribute("data-v"); shown = 20; applyFilter();
+  });
+}
+seg("seg-type","type");
+document.getElementById("sel-year").addEventListener("change", function(){ filter.year = this.value; shown = 20; applyFilter(); });
+document.getElementById("chk-all").addEventListener("change", function(){ filter.showAll = this.checked; shown = 20; applyFilter(); });
+document.getElementById("chk-fav").addEventListener("change", function(){ filter.favOnly = this.checked; shown = 20; syncRandomButtons(); applyFilter(); });
+document.getElementById("chk-done").addEventListener("change", function(){ filter.doneOnly = this.checked; shown = 20; syncRandomButtons(); applyFilter(); });
+document.querySelectorAll(".chk-diff").forEach(function(chk){
+  chk.addEventListener("change", function(){
+    filter.diff[this.getAttribute("data-v")] = this.checked; shown = 20; applyFilter();
+  });
+});
+document.getElementById("cards").addEventListener("click", function(e){
+  var card = e.target.closest(".card"); if (!card) return;
+  var id = card.getAttribute("data-id"), q = byId[id];
+  if (e.target.closest(".zoom")){
+    var img = e.target.closest(".zoom").querySelector("img");
+    if (img && img.getAttribute("src")){ var lb = document.getElementById("lightbox"); lb.querySelector("img").src = img.src; lb.style.display = "flex"; }
+    else if (img){ fillImg(img, img.getAttribute("data-img")); }
+  } else if (e.target.closest(".act-ans")){
+    var slot = card.querySelector(".ans-slot");
+    if (slot.innerHTML){ slot.innerHTML = ""; }
+    else {
+      var txt = "";
+      try { txt = decodeObfuscated(q.ansText || q.ans || ""); } catch(err){ txt = ""; }
+      slot.innerHTML = '<div class="ans">答案：'+esc(txt || "見詳解")+'</div>';
+    }
+  } else if (e.target.closest(".act-fav")){
+    records[id] = records[id] || {};
+    records[id].fav = !records[id].fav;
+    save();
+    if (filter.favOnly && !practiceMode && !isFav(id)){
+      currentList = currentList.filter(function(x){ return x.id !== id; });
+      document.getElementById("count").textContent = countText();
+    }
+    renderCards();
+  } else if (e.target.closest(".act-done")){
+    if (practiceMode && id===practiceId && !isDone(id)){
+      /* 練習中按卡片上的「已做過」等同「已做過，下一題」 */
+      nextPractice(true);
+      return;
+    }
+    if (isDone(id)){ records[id].mark = null; } else { records[id] = records[id] || {}; records[id].mark = "done"; }
+    save();
+    if ((filter.doneOnly && !isDone(id)) || (!filter.favOnly && !filter.doneOnly && !filter.showAll && isDone(id))){
+      currentList = currentList.filter(function(x){ return x.id !== id; });
+      document.getElementById("count").textContent = countText();
+      renderCards();
+    } else { renderCards(); }
+  }
+});
+function renderSimilar(card, q){
+  var sim = SIMILAR[q.id]; if (!sim) return;
+  var slot = card.querySelector(".sim-slot");
+  if (slot.innerHTML){ slot.innerHTML = ""; return; }
+  var doneSim = isSimilarDone(q.id);
+  slot.innerHTML = '<div class="similar"><div class="concept">類似題挑戰：'+esc(sim.concept)+'</div>'+
+    '<div class="dim">修改維度：'+esc(sim.dimension)+'。先自己選一個選項，選完才會顯示對錯與診斷。</div>'+
+    '<p class="stem">'+esc(sim.stem)+'</p><div class="sim-opts">'+
+    sim.options.map(function(o,i){ return '<button type="button" class="sim-opt" data-choice="'+(i+1)+'">('+(i+1)+') '+esc(o)+'</button>'; }).join("")+
+    '</div><div class="sim-result"></div>'+
+    '<div class="actions"><button type="button" class="btn done-btn act-sim-done" aria-pressed="'+doneSim+'">'+(doneSim?"取消類似題完成":"標記類似題完成")+'</button></div></div>';
+}
+function answerSimilar(card, q, choice){
+  var sim = SIMILAR[q.id]; if (!sim) return;
+  var reveal;
+  try { reveal = JSON.parse(decodeObfuscated(sim.reveal)); } catch(e){ return; }
+  card.querySelectorAll(".sim-opt").forEach(function(b){
+    var n = Number(b.getAttribute("data-choice"));
+    b.classList.toggle("correct", n === reveal.answer);
+    b.classList.toggle("wrong", n === choice && n !== reveal.answer);
+  });
+  var ok = choice === reveal.answer;
+  var misc = reveal.misconceptions && reveal.misconceptions[String(choice)];
+  var h = ok ? '<span class="ok">答對了。</span>這個概念你應該真的弄懂了。'
+             : '<span class="no">答錯了。</span>正確答案是 ('+reveal.answer+')。' +
+               (misc ? '你選的選項常見迷思：'+esc(misc)+'。' : '');
+  h += '<div>簡解：'+esc(reveal.solution)+'</div>';
+  card.querySelector(".sim-result").innerHTML = h;
+  if (ok && !isSimilarDone(q.id)){
+    records[q.id] = records[q.id] || {}; records[q.id].similarDone = true; save();
+    var btn = card.querySelector(".act-sim-done");
+    if (btn){ btn.setAttribute("aria-pressed","true"); btn.textContent = "取消類似題完成"; }
+  }
+}
+document.getElementById("cards").addEventListener("click", function(e){
+  var card = e.target.closest(".card"); if (!card) return;
+  var q = byId[card.getAttribute("data-id")]; if (!q) return;
+  if (e.target.closest(".act-similar")){ renderSimilar(card, q); }
+  else if (e.target.closest(".sim-opt")){ answerSimilar(card, q, Number(e.target.closest(".sim-opt").getAttribute("data-choice"))); }
+  else if (e.target.closest(".act-sim-done")){
+    records[q.id] = records[q.id] || {};
+    records[q.id].similarDone = !records[q.id].similarDone; save(); renderCards();
+  }
+});
+document.getElementById("lightbox").addEventListener("click", function(){ this.style.display = "none"; });
+
+/* Firebase 登入：Google 帳號限定學校網域，題庫資料存 Firestore，
+   規則只允許學校信箱讀取（見 firestore-rules.txt）。 */
+firebase.initializeApp({
+  apiKey: "AIzaSyAP8vMSd3Ezz4Bs-JQ6j1uth74KF1daIYQ",
+  authDomain: "gsat-math-practice.firebaseapp.com",
+  projectId: "gsat-math-practice",
+  storageBucket: "gsat-math-practice.firebasestorage.app",
+  messagingSenderId: "372028315853",
+  appId: "1:372028315853:web:bb280f0f6df460e71c3184"
+});
+var auth = firebase.auth();
+var db = firebase.firestore();
+/* 本機快取已讀過的文件，減少重複讀取 */
+/* 不開 persistence：iOS Safari 上曾使未快取文件 get() 卡住，圖片載不出來 */
+var SCHOOL_DOMAIN = "hchs.hc.edu.tw";
+var dataLoaded = false;
+function isSchoolEmail(email){
+  return !!email && email.toLowerCase().endsWith("@" + SCHOOL_DOMAIN);
+}
+function showApp(email){
+  document.getElementById("boot-view").classList.add("hidden");
+  document.getElementById("login-view").classList.add("hidden");
+  document.getElementById("app-view").classList.remove("hidden");
+  document.getElementById("account-email").textContent = email;
+  if (!dataLoaded){ dataLoaded = true; loadData(); }
+}
+function showLogin(msg){
+  document.getElementById("boot-view").classList.add("hidden");
+  document.getElementById("app-view").classList.add("hidden");
+  document.getElementById("login-view").classList.remove("hidden");
+  document.getElementById("login-err").textContent = msg || "";
+  document.getElementById("btn-google-login").disabled = false;
+}
+document.getElementById("btn-google-login").addEventListener("click", function(){
+  var btn = this;
+  btn.disabled = true;
+  document.getElementById("login-err").textContent = "";
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ hd: SCHOOL_DOMAIN, prompt: "select_account" });
+  auth.signInWithPopup(provider).catch(function(err){
+    if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")){
+      return auth.signInWithRedirect(provider);
+    }
+    btn.disabled = false;
+    if (!err || err.code !== "auth/popup-closed-by-user"){
+      document.getElementById("login-err").textContent = "登入失敗，請再試一次。";
+    }
+  });
+});
+document.getElementById("btn-logout").addEventListener("click", function(){
+  auth.signOut();
+});
+auth.onAuthStateChanged(function(user){
+  if (!user){ currentUser = null; syncReady = false; showLogin(); return; }
+  if (!isSchoolEmail(user.email)){
+    auth.signOut().then(function(){
+      showLogin("請用學校電子信箱登入。");
+    });
+    return;
+  }
+  currentUser = user;
+  showApp(user.email);
+  loadUserRecords(user);
+});
+/* 題庫載入：本機 IndexedDB 快取先顯示，背景檢查更新；
+   無快取時目錄與資料片平行抓取（不再先等目錄）。 */
+function idbOp(mode, key, value){
+  return new Promise(function(res){
+    try{
+      var rq = indexedDB.open("gsat-cache", 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore("kv"); };
+      rq.onerror = function(){ res(null); };
+      rq.onsuccess = function(){
+        try{
+          var store = rq.result.transaction("kv", mode === "get" ? "readonly" : "readwrite").objectStore("kv");
+          var op = mode === "get" ? store.get(key) : store.put(value, key);
+          op.onsuccess = function(){ res(op.result || null); };
+          op.onerror = function(){ res(null); };
+        }catch(e){ res(null); }
+      };
+    }catch(e){ res(null); }
+  });
+}
+function applyData(jsonStr){
+  var j;
+  try{ j = JSON.parse(jsonStr); }catch(e){ return false; }
+  if (!j || !j.questions) return false;
+  DATA = j.questions;
+  SHARD_OF = j.shardOf || {}; SIMILAR = j.similar || {};
+  byId = {};
+  DATA.forEach(function(q){ byId[q.id] = q; });
+  DATA.sort(function(a,b){ if (b.year!==a.year) return b.year-a.year; if (a.paper!==b.paper) return a.paper<b.paper?-1:1; return a.no-b.no; });
+  var sel = document.getElementById("sel-year"), cur = sel.value;
+  sel.innerHTML = '<option value="all">全部</option>';
+  Array.from(new Set(DATA.map(function(q){ return q.year; }))).sort(function(a,b){ return b-a; })
+    .forEach(function(y){ var o=document.createElement("option"); o.value=y; o.textContent=y+" 學年度"; sel.appendChild(o); });
+  sel.value = cur || "all";
+  if (!document.getElementById("home").classList.contains("hidden")) renderHome();
+  return true;
+}
+function settle(p){ return p.then(function(v){ return {ok:true, v:v}; }, function(e){ return {ok:false, e:e}; }); }
+function fetchData(){
+  var site = db.collection("site");
+  var gets = [settle(site.doc("data").get())];
+  for (var i = 0; i < 3; i++) gets.push(settle(site.doc("data_" + i).get()));
+  return Promise.all(gets).then(function(rs){
+    var manifest = rs[0].ok && rs[0].v.exists ? rs[0].v.data() : {};
+    var chunks = manifest.chunks || 3;
+    var parts = [];
+    for (var i = 0; i < Math.min(chunks, 3); i++){
+      if (!rs[i+1].ok || !rs[i+1].v.exists) throw new Error("chunk missing");
+      parts.push(rs[i+1].v.data().json);
+    }
+    var extra = [];
+    for (var k = 3; k < chunks; k++) extra.push(site.doc("data_" + k).get());
+    return Promise.all(extra).then(function(snaps){
+      snaps.forEach(function(snap){ parts.push(snap.data().json); });
+      return { json: parts.join(""), version: manifest.version || null };
+    });
+  });
+}
+function refreshData(){
+  return fetchData().then(function(r){
+    if (applyData(r.json)) idbOp("put", "data", { t: Date.now(), version: r.version, json: r.json });
+    return r;
+  });
+}
+function loadData(){
+  document.getElementById("units").innerHTML = '<p class="count">題庫載入中…</p>';
+  var cacheP = Promise.race([
+    idbOp("get", "data"),
+    new Promise(function(res){ setTimeout(function(){ res(null); }, 1000); })
+  ]);
+  cacheP.then(function(cached){
+    if (cached && cached.json && applyData(cached.json)){
+      /* 背景檢查更新：有版本號時只讀目錄比對；無版本號且快取未滿30分鐘先不抓 */
+      var age = Date.now() - (cached.t || 0);
+      if (cached.version){
+        db.collection("site").doc("data").get().then(function(snap){
+          var v = snap.exists ? snap.data().version : null;
+          if (v && v !== cached.version) refreshData().catch(function(){});
+          else idbOp("put", "data", { t: Date.now(), version: cached.version, json: cached.json });
+        }).catch(function(){});
+      } else {
+        refreshData().catch(function(){});
+      }
+      return;
+    }
+    refreshData().catch(function(){
+      dataLoaded = false;
+      var box = document.getElementById("units");
+      box.innerHTML = '<p class="count">題庫載入失敗。</p><button class="btn" id="btn-retry-load" type="button">重新載入</button>';
+      document.getElementById("btn-retry-load").addEventListener("click", function(){
+        dataLoaded = true; loadData();
+      });
+    });
+  });
+}
+</script>
+<script>
+setTimeout(function(){
+  var b = document.getElementById("boot-view");
+  if (b && !b.classList.contains("hidden"))
+    document.getElementById("boot-msg").textContent = "載入較久，請檢查網路後重新整理。";
+}, 12000);
+</script>
+<script>if(/Line\/|FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent)){var w=document.getElementById("inapp-warn");if(w)w.classList.remove("hidden");}</script>
+</body>
+</html>
